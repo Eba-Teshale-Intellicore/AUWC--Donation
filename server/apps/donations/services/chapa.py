@@ -48,6 +48,10 @@ def initialize_payment(donation: Donation) -> dict:
     Returns the Chapa API response containing
     the hosted checkout URL.
     """
+    phone_number = donation.phone_number
+
+    if phone_number.startswith("+251"):
+        phone_number = "0" + phone_number[4:]
 
     tx_ref = str(donation.reference)
 
@@ -57,7 +61,7 @@ def initialize_payment(donation: Donation) -> dict:
         "email": donation.email,
         "first_name": donation.first_name,
         "last_name": donation.last_name,
-        "phone_number": donation.phone_number,
+        "phone_number": phone_number,
         "tx_ref": tx_ref,
         "callback_url": settings.CHAPA_CALLBACK_URL,
         "return_url": settings.CHAPA_RETURN_URL,
