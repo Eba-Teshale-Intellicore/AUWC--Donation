@@ -6,7 +6,9 @@ from django.conf import settings
 from apps.donations.models import Donation
 
 
+import logging
 
+logger = logging.getLogger(__name__)
 # ==========================================
 # CHAPA CONFIGURATION
 # ==========================================
@@ -77,19 +79,32 @@ def initialize_payment(donation: Donation) -> dict:
 
         response.raise_for_status()
 
-        result = response.json()
-
     except requests.exceptions.Timeout as exc:
+        logger.exception("Chapa initialization timed out.")
         raise ChapaError(
             "Chapa payment initialization timed out."
         ) from exc
 
+    except requests.exceptions.HTTPError as exc:
+        logger.error(
+            "Chapa HTTP error. Status: %s, Response: %s",
+            response.status_code,
+            response.text[:1000],
+        )
+        raise ChapaError(
+            f"Chapa returned HTTP {response.status_code}."
+        ) from exc
+
     except requests.exceptions.RequestException as exc:
+        logger.exception("Chapa network connection failed.")
         raise ChapaError(
             "Unable to connect to Chapa."
         ) from exc
 
+    try:
+        result = response.json()
     except ValueError as exc:
+        logger.exception("Chapa returned invalid JSON.")
         raise ChapaError(
             "Chapa returned an invalid JSON response."
         ) from exc
