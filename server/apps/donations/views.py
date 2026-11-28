@@ -147,39 +147,39 @@ class DonationCreateView(APIView):
                 status=status.HTTP_201_CREATED,
             )
 
-        # except ChapaError:
+        except ChapaError:
 
-        #     # Keep the donation PENDING.
-        #     # A network timeout may mean Chapa
-        #     # initialized the payment successfully.
-        #     return Response(
-        #         {
-        #             "success": False,
-        #             "message": (
-        #                 "We could not initialize your payment. "
-        #                 "Please try again later."
-        #             ),
-        #             "reference": str(
-        #                 donation.reference
-        #             ),
-        #             "status": donation.status,
-        #         },
-        #         status=status.HTTP_502_BAD_GATEWAY,
-        #     )
-        except ChapaError as exc:
+            # Keep the donation PENDING.
+            # A network timeout may mean Chapa
+            # initialized the payment successfully.
+            return Response(
+                {
+                    "success": False,
+                    "message": (
+                        "We could not initialize your payment. "
+                        "Please try again later."
+                    ),
+                    "reference": str(
+                        donation.reference
+                    ),
+                    "status": donation.status,
+                },
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        # except ChapaError as exc:
 
-                print("CHAPA INITIALIZATION ERROR:", str(exc))
+        #         print("CHAPA INITIALIZATION ERROR:", str(exc))
 
-                return Response(
-                    {
-                        "success": False,
-                        "message": "Payment initialization failed.",
-                        "debug_error": str(exc),
-                        "reference": str(donation.reference),
-                        "status": donation.status,
-                    },
-                    status=status.HTTP_502_BAD_GATEWAY,
-                )
+        #         return Response(
+        #             {
+        #                 "success": False,
+        #                 "message": "Payment initialization failed.",
+        #                 "debug_error": str(exc),
+        #                 "reference": str(donation.reference),
+        #                 "status": donation.status,
+        #             },
+        #             status=status.HTTP_502_BAD_GATEWAY,
+        #         )
 
 
 # ==========================================
