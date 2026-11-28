@@ -164,11 +164,15 @@ export default function Donate() {
       window.location.assign(checkoutUrl);
     } catch (error) {
       console.error("Donation error:", error);
+
       if (axios.isAxiosError(error)) {
-        toast.error(
+        const message =
           error.response?.data?.message ??
-            "Unable to initialize your donation.",
-        );
+          (error.code === "ECONNABORTED"
+            ? "The request took too long. Please check your payment status before retrying."
+            : "Unable to connect to the donation server.");
+
+        toast.error(message);
       } else {
         toast.error("An unexpected error occurred.");
       }
