@@ -7,11 +7,21 @@ const baseURL = rawBaseURL.replace(/\/+$/, "");
 
 const api = axios.create({
   baseURL,
+
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
   },
+
   timeout: 60000,
+
+  // Send cookies with cross-origin requests
+  withCredentials: true,
+
+  // Send the CSRF cookie as the X-CSRFToken header
+  withXSRFToken: true,
+  xsrfCookieName: "csrftoken",
+  xsrfHeaderName: "X-CSRFToken",
 });
 
 export default api;

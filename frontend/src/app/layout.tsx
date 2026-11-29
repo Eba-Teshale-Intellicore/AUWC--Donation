@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import Header from "@/components/header/header";
-import Footer from "@/components/footer/footer";
 import { Toaster } from "sonner";
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Donation Platform",
+  title: {
+    default: "Donation Platform",
+    template: "%s | Donation Platform",
+  },
   description: "Support our community and make a difference.",
 };
 
@@ -28,11 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <div className="flex min-h-screen w-full flex-col bg-zinc-50 font-sans dark:bg-black">
-          <Header />
           {children}
-          <Footer />
+          <Toaster position="top-right" richColors />
         </div>
-        <Toaster position="top-right" richColors />
       </body>
     </html>
   );

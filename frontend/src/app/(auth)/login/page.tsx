@@ -32,6 +32,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Handle Login
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -51,35 +52,36 @@ export default function Login() {
           fieldErrors[field] = issue.message;
         }
       });
+
       setError(fieldErrors);
       return;
     }
+
     setError({});
     // Next: Send loginData to your Django API.
     const loginData: LoginData = {
       ...result.data,
     };
     setIsSubmitting(true);
+
     try {
-      // Send credentials to Django
-      const res = await api.post("/auth/token/", loginData);
-      // console.log("API Response:", res.data);
+      // 1. Initialize CSRF cookie
+      await api.get("/auth/csrf/");
 
-      // Extract JWT tokens
-      const accessToken = res.data.access;
-      const refreshToken = res.data.refresh;
+      // 2. Authenticate staff user(Send credentials to Django)
+      await api.post("/auth/token/", loginData);
 
-      if (!accessToken || !refreshToken) {
-        toast.error("Invalid authentication.");
-        return;
+      // 3. Verify the authenticated session
+      const userResponse = await api.get("/auth/me/");
+
+      if (!userResponse.data.is_staff) {
+        throw new Error("Staff access is required.");
       }
-      // 5. Temporary development approach:
-      // Do not use localStorage for production authentication.
-      // Implement HttpOnly cookie-based session handling
-      // before deploying this authentication flow.
 
-      toast.success("Login succcessful!");
-      // Vaviagete to dashboard
+      // 4. Successful login
+      toast.success("Login successful!");
+
+      // 5. Navigate to dashboard
       router.replace("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
@@ -91,6 +93,8 @@ export default function Login() {
           "Unable to connect to the login server.";
 
         toast.error(message);
+      } else if (error instanceof Error) {
+        toast.error(error.message);
       } else {
         toast.error("An unexpected error occurred.");
       }

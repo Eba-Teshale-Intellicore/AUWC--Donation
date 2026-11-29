@@ -1,13 +1,22 @@
 from django.urls import path
 
-from rest_framework_simplejwt.views import (
-    TokenRefreshView,
+from .views import (
+    csrf_token,
+    StaffTokenObtainPairView,
+    CurrentUserView,
+    StaffTokenRefreshView,
+    StaffLogoutView,
 )
-
-from .views import StaffTokenObtainPairView
 
 
 urlpatterns = [
+
+    path(
+        "csrf/",
+        csrf_token,
+        name="csrf-token",
+    ),
+
     path(
         "token/",
         StaffTokenObtainPairView.as_view(),
@@ -15,8 +24,21 @@ urlpatterns = [
     ),
 
     path(
+        "me/",
+        CurrentUserView.as_view(),
+        name="current-user",
+    ),
+
+    path(
         "token/refresh/",
-        TokenRefreshView.as_view(),
+        StaffTokenRefreshView.as_view(),
         name="staff-token-refresh",
     ),
+
+    path(
+        "logout/",
+        StaffLogoutView.as_view(),
+        name="staff-logout",
+    ),
+
 ]

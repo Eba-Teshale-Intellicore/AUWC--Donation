@@ -84,6 +84,7 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     "rest_framework",
     "corsheaders",
+    "rest_framework_simplejwt.token_blacklist",
 ]
 
 LOCAL_APPS = [
@@ -110,11 +111,20 @@ MIDDLEWARE = [
 ]
 
 # =========================================================
-# REST_FRAMEWORK CONFIGURATION
+# REST_FRAMEWORK CONFIGURATION (Configure authentication)
 # =========================================================
+# REST_FRAMEWORK = {
+#     "DEFAULT_AUTHENTICATION_CLASSES": [
+#         "rest_framework_simplejwt.authentication.JWTAuthentication",
+#     ],
+# }
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "apps.accounts.auth.CookieJWTAuthentication",
+    ],
+
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
     ],
 }
 
@@ -247,7 +257,7 @@ CSRF_TRUSTED_ORIGINS = get_env_list(
     FRONTEND_URL,
 )
 
-CORS_ALLOW_CREDENTIALS = False
+# CORS_ALLOW_CREDENTIALS = False
 
 # =========================================================
 # CHAPA CONFIGURATION
@@ -266,3 +276,24 @@ CHAPA_RETURN_URL = os.getenv(
 )
 
 CHAPA_CALLBACK_URL = os.getenv("CHAPA_CALLBACK_URL", "")
+
+# =========================================================
+# Configure cookies and CORS
+# =========================================================
+
+# Authentication cookie configuration
+
+AUTH_ACCESS_COOKIE = "access_token"
+AUTH_REFRESH_COOKIE = "refresh_token"
+
+AUTH_COOKIE_DOMAIN = os.getenv("AUTH_COOKIE_DOMAIN") or None
+
+AUTH_COOKIE_SECURE = not DEBUG
+AUTH_COOKIE_SAMESITE = "Lax"
+
+CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = False
+
+# Frontend requests must include cookies
+CORS_ALLOW_CREDENTIALS = True
