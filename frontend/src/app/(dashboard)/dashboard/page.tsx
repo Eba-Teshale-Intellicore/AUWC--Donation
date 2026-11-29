@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import LogoutButton from "@/app/(auth)/login/logoutButton";
 
 import api from "@/lib/axios";
 
@@ -88,7 +89,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">
-          Overview
+          Overview <LogoutButton />
         </h2>
 
         <p className="mt-1 text-sm text-zinc-500">
