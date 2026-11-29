@@ -89,3 +89,70 @@ def select_winner():
     winner = secrets.choice(eligible_tickets)
 
     return winner
+
+
+
+
+const choices = [0, 1.1, 1.2, 1.3, 1.5];
+
+const rn = choices[Math.floor(Math.random() * choices.length)];
+
+console.log(rn);
+
+this means example 
+Math.random = 1000 then multiple by choices.length (5)
+then floor the rest is 5 
+but 5 is not my element in my array ??
+then
+
+Math.random() may be 1000 ??
+
+then
+so, on the I want to build the ff 
+ideas 
+for mobile iPhone 18 pro every one taken ticket by 200 birr and the quality of ticket is 1000 
+then I want to 
+choices = [0,1,2,3,4,5,6,7,.......,1000]
+then randomly choices one numbers ???
+
+then
+
+by python
+
+then
+okay on the Django ??
+
+the result 
+backend/
+│
+├── config/
+│   ├── settings.py
+│   ├── urls.py
+│
+├── apps/
+│   ├── participants/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   └── views.py
+│   │
+│   ├── tickets/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   └── views.py
+│   │
+│   └── draws/
+│       ├── models.py
+│       ├── services.py
+│       └── views.py
+│
+└── manage.py
+
+
+5. Let's build it step by step
+I recommend starting with the Django database models, then serializers, APIs, and finally the frontend.
+
+One important question: Is this intended to be a free promotional giveaway with no purchase required, or a paid-entry raffle? The legal and technical design depends on that distinction.
+
+
+oaky, Build all that
+
