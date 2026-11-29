@@ -98,7 +98,8 @@ export default function DashboardPage() {
         <p className="mt-1 text-sm text-zinc-500 dark:text-white">
           Welcome to your donation platform administration. Welcome,{" "}
           {user.username}!<strong>User ID:</strong> {user.id}
-          <strong>Email:</strong> {user.email || "Not provided"}
+          <strong className="text-zinc-900 dark:text-white">Email:</strong>{" "}
+          {user.email || "Not provided"}
           <strong>Staff access:</strong>{" "}
           {user.is_staff ? "Enabled" : "Disabled"}
         </p>
