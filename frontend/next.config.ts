@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  skipTrailingSlashRedirect: true,
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
@@ -25,7 +26,6 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
 // What does this do?
 
 // When your frontend requests:
