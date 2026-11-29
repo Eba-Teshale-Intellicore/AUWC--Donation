@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import LogoutButton from "@/app/(auth)/login/logoutButton";
 
-import api from "@/lib/axios";
+import api, { initializeCsrf } from "@/lib/axios";
 
 interface StaffUser {
   id: number;
@@ -41,6 +41,7 @@ export default function DashboardPage() {
         // 2. Try refreshing an expired access token
         if (error.response?.status === 401) {
           try {
+            await initializeCsrf();
             await api.post("/auth/token/refresh/");
 
             // 3. Verify the new access token

@@ -103,3 +103,18 @@ if not CHAPA_SECRET_KEY:
     raise ImproperlyConfigured(
         "Production CHAPA_SECRET_KEY must be configured."
     )
+
+
+# =========================================================
+# AUTHENTICATION COOKIES
+# =========================================================
+
+AUTH_COOKIE_SECURE = True
+AUTH_COOKIE_SAMESITE = "None"
+
+CSRF_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = "None"
+
+CSRF_COOKIE_HTTPONLY = False
+
+CORS_ALLOW_CREDENTIALS = True

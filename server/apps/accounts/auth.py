@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.middleware.csrf import CsrfViewMiddleware
 
+from rest_framework.authentication import CSRFCheck
 from rest_framework.exceptions import PermissionDenied
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
@@ -12,7 +13,7 @@ def enforce_csrf(request):
 
     django_request = request._request
 
-    check = CsrfViewMiddleware(lambda request: None)
+    check = CSRFCheck(lambda request: None)
 
     check.process_request(django_request)
 
@@ -46,8 +47,13 @@ class CookieJWTAuthentication(JWTAuthentication):
         if raw_token is None:
             return super().authenticate(request)
 
-        # Cookie authentication requires CSRF protection
-        if request.method not in ("GET", "HEAD", "OPTIONS", "TRACE"):
+        # Enforce CSRF for unsafe HTTP methods.
+        if request.method not in (
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "TRACE",
+        ):
             enforce_csrf(request)
 
         validated_token = self.get_validated_token(

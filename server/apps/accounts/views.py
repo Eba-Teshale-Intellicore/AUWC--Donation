@@ -239,31 +239,42 @@ class StaffTokenRefreshView(APIView):
 
 class StaffLogoutView(APIView):
 
-    permission_classes = [
-        IsAuthenticated,
-        IsStaffUser,
-    ]
+    authentication_classes = []
+    permission_classes = [AllowAny]
 
     def post(self, request):
+
+        enforce_csrf(request)
 
         raw_refresh = request.COOKIES.get(
             settings.AUTH_REFRESH_COOKIE
         )
 
-        if raw_refresh:
-
-            try:
-
-                refresh = RefreshToken(raw_refresh)
-
-                refresh.blacklist()
-
-            except TokenError:
-                pass
-
         response = Response({
             "detail": "Logout successful."
         })
+
+        if raw_refresh:
+
+            try:
+                refresh = RefreshToken(raw_refresh)
+
+                user_id = refresh["user_id"]
+
+                User.objects.get(
+                    pk=user_id,
+                    is_active=True,
+                    is_staff=True,
+                )
+
+                refresh.blacklist()
+
+            except (
+                TokenError,
+                User.DoesNotExist,
+                KeyError,
+            ):
+                pass
 
         clear_auth_cookies(response)
 

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 
-import api from "@/lib/axios";
+import api, { initializeCsrf } from "@/lib/axios";
 
 // Validation schema
 const loginSchema = z.object({
@@ -66,7 +66,8 @@ export default function Login() {
 
     try {
       // 1. Initialize CSRF cookie
-      await api.get("/auth/csrf/");
+      // await api.get("/auth/csrf/");
+      await initializeCsrf();
 
       // 2. Authenticate staff user(Send credentials to Django)
       await api.post("/auth/token/", loginData);
