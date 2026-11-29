@@ -76,7 +76,9 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <p>Verifying authentication...</p>
+        <p className="text-zinc-900 dark:text-white">
+          Verifying authentication...
+        </p>
       </main>
     );
   }
@@ -92,7 +94,7 @@ export default function DashboardPage() {
           Overview <LogoutButton />
         </h2>
 
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-white">
           Welcome to your donation platform administration. Welcome,{" "}
           {user.username}!<strong>User ID:</strong> {user.id}
           <strong>Email:</strong> {user.email || "Not provided"}
