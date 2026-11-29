@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.middleware.csrf import CsrfViewMiddleware
 
 from rest_framework.authentication import CSRFCheck
 from rest_framework.exceptions import PermissionDenied
@@ -14,7 +13,6 @@ def enforce_csrf(request):
     django_request = request._request
 
     check = CSRFCheck(lambda request: None)
-
     check.process_request(django_request)
 
     reason = check.process_view(
@@ -34,8 +32,7 @@ class CookieJWTAuthentication(JWTAuthentication):
     """
     Authenticate using an HttpOnly access-token cookie.
 
-    Bearer-token authentication is retained as a fallback
-    for clients that explicitly use Authorization headers.
+    Bearer-token authentication remains available as a fallback.
     """
 
     def authenticate(self, request):

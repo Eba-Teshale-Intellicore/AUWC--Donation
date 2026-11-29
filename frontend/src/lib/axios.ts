@@ -52,9 +52,15 @@ let csrfToken: string | null = null;
 
 // Initialize CSRF token from Django.
 export async function initializeCsrf() {
-  const response = await api.get("/auth/csrf/");
+  const res = await api.get("/auth/csrf/");
 
-  csrfToken = response.data.csrfToken;
+  const token = res.data.csrfToken;
+
+  if (!token) {
+    throw new Error("Django did not return a CSRF token.");
+  }
+
+  csrfToken = token;
 
   return csrfToken;
 }
