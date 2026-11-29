@@ -19,13 +19,14 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://donation-and-ticket.onrender.com/api/:path*",
+        destination: "https://donation-and-ticket.onrender.com/api/:path*/",
       },
     ];
   },
 };
 
 export default nextConfig;
+
 // What does this do?
 
 // When your frontend requests:
