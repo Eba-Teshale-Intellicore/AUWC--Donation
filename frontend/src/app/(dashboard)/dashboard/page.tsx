@@ -6,7 +6,13 @@ import LogoutButton from "@/app/(auth)/login/logoutButton";
 export default function DashboardPage() {
   const { user, isLoading } = useAuth();
 
-  if (!user) return null;
+  if (isLoading) {
+    return <p>Verifying authentication...</p>;
+  }
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">

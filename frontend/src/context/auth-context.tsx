@@ -23,6 +23,7 @@ export interface StaffUser {
 interface AuthContextType {
   user: StaffUser | null;
   isLoading: boolean;
+  setAuthenticatedUser: (user: StaffUser) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -103,7 +104,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        setAuthenticatedUser: setUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

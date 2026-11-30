@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 
 import api, { initializeCsrf } from "@/lib/axios";
 
+import { useAuth } from "@/context/auth-context";
+
 // Validation schema
 const loginSchema = z.object({
   username: z
@@ -30,6 +32,7 @@ export default function Login() {
     {},
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { setAuthenticatedUser } = useAuth();
 
   // Handle Login
 
@@ -79,10 +82,13 @@ export default function Login() {
         throw new Error("Staff access is required.");
       }
 
-      // 4. Successful login
+      // 4. Update React authentication context
+      setAuthenticatedUser(userResponse.data);
+
+      // 5. Successful login
       toast.success("Login successful!");
 
-      // 5. Navigate to dashboard
+      // 6. Navigate to dashboard
       router.replace("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
