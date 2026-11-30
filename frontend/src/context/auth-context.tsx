@@ -38,10 +38,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const checkAuthentication = async () => {
       try {
-        // 1. Check authenticated user
+        // 1. Detect a browser reload.
+        const nav = performance.getEntriesByType("navigation")[0] as
+          | PerformanceNavigationTiming
+          | undefined;
+
+        if (nav?.type === "reload") {
+          router.replace("/login");
+          return;
+        }
+
+        // 2. Check authenticated user.
         const res = await api.get("/auth/me/");
 
         if (!active) return;
+
+        // 3. Only allow staff users.
+        if (!res.data.is_staff) {
+          router.replace("/login");
+          return;
+        }
 
         setUser(res.data);
       } catch (error) {
@@ -50,17 +66,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        // 2. Refresh expired access token
+        // 4. Refresh expired access token.
         if (error.response?.status === 401) {
           try {
             await initializeCsrf();
-
             await api.post("/auth/token/refresh/");
 
-            // 3. Verify refreshed token
             const res = await api.get("/auth/me/");
 
             if (!active) return;
+
+            if (!res.data.is_staff) {
+              router.replace("/login");
+              return;
+            }
 
             setUser(res.data);
           } catch {
@@ -99,9 +118,3 @@ export function useAuth() {
 
   return context;
 }
-
-// What have we achieved?
-// - AuthProvider: owns the authentication state.
-// - user: stores the authenticated user's information.
-// - isLoading: tracks authentication verification.
-// - useAuth(): allows other components to access the user.
