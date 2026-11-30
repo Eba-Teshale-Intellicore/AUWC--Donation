@@ -8,7 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+
 import axios from "axios";
 
 import api, { initializeCsrf } from "@/lib/axios";
@@ -30,12 +31,25 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const [user, setUser] = useState<StaffUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
+    // Authentication checks are only needed for dashboard routes.
+    const isDashboardRoute =
+      pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+
+    if (!isDashboardRoute) {
+      setIsLoading(false);
+
+      return () => {
+        active = false;
+      };
+    }
+    setIsLoading(true);
 
     const checkAuthentication = async () => {
       try {

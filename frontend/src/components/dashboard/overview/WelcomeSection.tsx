@@ -1,4 +1,4 @@
-import LogoutButton from "@/app/(auth)/login/logoutButton";
+import LogoutButton from "@/app/(admin)/(auth)/login/logoutButton";
 
 interface WelcomeSectionProps {
   username: string;
