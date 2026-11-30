@@ -182,7 +182,7 @@ export default function Donate() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-zinc-50 dark:bg-black">
+    <div className="flex min-h-screen w-full flex-col bg-zinc-100 dark:bg-black">
       <main className="w-full">
         <section className="relative w-full">
           <div className="relative h-[450px] w-full overflow-hidden bg-zinc-900">

@@ -10,9 +10,9 @@ const navigation = [
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-zinc-100 dark:bg-zinc-950">
+    <div className="flex min-h-screen bg-zinc-100 dark:bg-black">
       {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+      <aside className="fixed inset-y-0 left-0 z-40 flex min-w-64 flex-col border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {/* Brand */}
         <div className="flex h-16 items-center border-b border-zinc-200 px-6 dark:border-zinc-800">
           <Link
@@ -24,8 +24,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-2 p-4">
-          <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+        <nav className="flex-1 space-y-4 p-4">
+          <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-400">
             Workspace
           </p>
 
@@ -33,7 +33,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className="block rounded-lg bg-zinc-100 px-3 py-2.5 text-sm font-medium text-zinc-900 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
+              className="block rounded-lg bg-zinc-100 px-3 py-3 text-sm font-medium text-zinc-900 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
             >
               {item.name}
             </Link>
@@ -41,12 +41,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
+        <div className="border-t text-center border-zinc-200 p-4 dark:border-zinc-800">
           <Link
             href="/"
-            className="block rounded-lg px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="block rounded-lg px-3 py-2 text-sm text-zinc-600 
+            bg-zinc-100
+            hover:bg-zinc-200 dark:text-zinc-300 
+            dark:bg-zinc-800 
+            dark:hover:bg-zinc-700"
           >
-            Visit Website →
+            Visit Website
           </Link>
         </div>
       </aside>

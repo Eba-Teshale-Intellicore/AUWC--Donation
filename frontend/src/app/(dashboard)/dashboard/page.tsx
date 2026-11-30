@@ -19,74 +19,74 @@ export default function DashboardPage() {
   const [user, setUser] = useState<StaffUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
+  // useEffect(() => {
+  //   let active = true;
 
-    const checkAuthentication = async () => {
-      try {
-        // 1. Check current authenticated user
-        const res = await api.get("/auth/me/");
+  //   const checkAuthentication = async () => {
+  //     try {
+  //       // 1. Check current authenticated user
+  //       const res = await api.get("/auth/me/");
 
-        if (!active) return;
+  //       if (!active) return;
 
-        setUser(res.data);
-      } catch (error) {
-        if (!axios.isAxiosError(error)) {
-          if (active) {
-            router.replace("/login");
-          }
-          return;
-        }
+  //       setUser(res.data);
+  //     } catch (error) {
+  //       if (!axios.isAxiosError(error)) {
+  //         if (active) {
+  //           router.replace("/login");
+  //         }
+  //         return;
+  //       }
 
-        // 2. Try refreshing an expired access token
-        if (error.response?.status === 401) {
-          try {
-            await initializeCsrf();
-            await api.post("/auth/token/refresh/");
+  //       // 2. Try refreshing an expired access token
+  //       if (error.response?.status === 401) {
+  //         try {
+  //           await initializeCsrf();
+  //           await api.post("/auth/token/refresh/");
 
-            // 3. Verify the new access token
-            const res = await api.get("/auth/me/");
+  //           // 3. Verify the new access token
+  //           const res = await api.get("/auth/me/");
 
-            if (!active) return;
+  //           if (!active) return;
 
-            setUser(res.data);
-          } catch {
-            if (active) {
-              router.replace("/login");
-            }
-          }
-        } else {
-          if (active) {
-            router.replace("/login");
-          }
-        }
-      } finally {
-        if (active) {
-          setIsLoading(false);
-        }
-      }
-    };
+  //           setUser(res.data);
+  //         } catch {
+  //           if (active) {
+  //             router.replace("/login");
+  //           }
+  //         }
+  //       } else {
+  //         if (active) {
+  //           router.replace("/login");
+  //         }
+  //       }
+  //     } finally {
+  //       if (active) {
+  //         setIsLoading(false);
+  //       }
+  //     }
+  //   };
 
-    checkAuthentication();
+  //   checkAuthentication();
 
-    return () => {
-      active = false;
-    };
-  }, [router]);
+  //   return () => {
+  //     active = false;
+  //   };
+  // }, [router]);
 
-  if (isLoading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p className="text-zinc-900 dark:text-white">
-          Verifying authentication...
-        </p>
-      </main>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <main className="flex min-h-screen items-center justify-center">
+  //       <p className="text-zinc-900 dark:text-white">
+  //         Verifying authentication...
+  //       </p>
+  //     </main>
+  //   );
+  // }
 
-  if (!user) {
-    return null;
-  }
+  // if (!user) {
+  //   return null;
+  // }
 
   return (
     <div className="space-y-6">
@@ -97,11 +97,11 @@ export default function DashboardPage() {
 
         <p className="mt-1 text-sm text-zinc-500 dark:text-white">
           Welcome to your donation platform administration. Welcome,{" "}
-          {user.username}!<strong>User ID:</strong> {user.id}
+          {/* {user.username}!<strong>User ID:</strong> {user.id}
           <strong className="text-zinc-900 dark:text-white">Email:</strong>{" "}
           {user.email || "Not provided"}
           <strong>Staff access:</strong>{" "}
-          {user.is_staff ? "Enabled" : "Disabled"}
+          {user.is_staff ? "Enabled" : "Disabled"} */}
         </p>
       </div>
 
