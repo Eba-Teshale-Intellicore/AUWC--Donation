@@ -90,6 +90,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "apps.donations.apps.DonationsConfig",
     "apps.accounts.apps.AccountsConfig",
+    "apps.staff.apps.StaffConfig",
 ]
 
 INSTALLED_APPS = (

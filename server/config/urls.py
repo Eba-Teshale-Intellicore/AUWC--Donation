@@ -19,7 +19,6 @@ from django.urls import include, path
 
 
 urlpatterns = [
-
     path("admin/", admin.site.urls),
 
     # Authentication
@@ -34,4 +33,9 @@ urlpatterns = [
         include("apps.donations.urls"),
     ),
 
+    # Staff management
+    path(
+        "api/v1/staff/",
+        include("apps.staff.urls"),
+    ),
 ]
