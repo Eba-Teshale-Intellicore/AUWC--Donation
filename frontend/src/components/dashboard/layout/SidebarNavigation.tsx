@@ -1,0 +1,40 @@
+import Link from "next/link";
+
+const navigation = [
+  {
+    name: "Overview",
+    href: "/dashboard",
+  },
+  {
+    name: "Donations",
+    href: "/dashboard/donations",
+  },
+  {
+    name: "Donors",
+    href: "/dashboard/donors",
+  },
+  {
+    name: "Reports",
+    href: "/dashboard/reports",
+  },
+];
+
+export default function SidebarNavigation() {
+  return (
+    <nav className="flex-1 space-y-4 p-4">
+      <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+        Workspace
+      </p>
+
+      {navigation.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className="block rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        >
+          {item.name}
+        </Link>
+      ))}
+    </nav>
+  );
+}

@@ -23,7 +23,7 @@ export interface StaffUser {
 interface AuthContextType {
   user: StaffUser | null;
   isLoading: boolean;
-  setAuthenticatedUser: (user: StaffUser) => void;
+  setAuthenticatedUser: (user: StaffUser | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

@@ -1,3 +1,5 @@
+import uuid
+from .models import ActiveStaffSession
 from django.shortcuts import render
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -20,15 +22,12 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 # Create your views here.
 
-
-
 from .auth import enforce_csrf
 from .permissions import IsStaffUser
 from .serializers import StaffTokenObtainPairSerializer
-
+from rest_framework.exceptions import AuthenticationFailed
 
 User = get_user_model()
-
 
 # --------------------------------------------------
 # COOKIE HELPERS
@@ -85,6 +84,27 @@ def clear_auth_cookies(response):
         samesite=settings.AUTH_COOKIE_SAMESITE,
     )
 
+
+def has_active_staff_session(refresh, user):
+    """
+    Check whether a refresh token belongs to the
+    staff member's currently active database session.
+    """
+
+    session_id = refresh.get("sid")
+
+    if not session_id:
+        return False
+
+    try:
+        session_id = uuid.UUID(str(session_id))
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+    return ActiveStaffSession.objects.filter(
+        user=user,
+        session_id=session_id,
+    ).exists()
 
 # --------------------------------------------------
 # CSRF ENDPOINT
@@ -177,6 +197,7 @@ class CurrentUserView(APIView):
 # REFRESH ACCESS TOKEN
 # --------------------------------------------------
 
+
 class StaffTokenRefreshView(APIView):
 
     authentication_classes = []
@@ -191,13 +212,14 @@ class StaffTokenRefreshView(APIView):
         )
 
         if not raw_refresh:
-            return Response(
+            response = Response(
                 {"detail": "Refresh token not found."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
+            clear_auth_cookies(response)
+            return response
 
         try:
-
             refresh = RefreshToken(raw_refresh)
 
             user_id = refresh["user_id"]
@@ -207,6 +229,13 @@ class StaffTokenRefreshView(APIView):
                 is_active=True,
                 is_staff=True,
             )
+
+            # Reject refresh tokens from previous logins.
+            if not has_active_staff_session(refresh, user):
+                raise AuthenticationFailed(
+                    "Your session is no longer active. "
+                    "Please log in again."
+                )
 
             access_token = str(refresh.access_token)
 
@@ -221,16 +250,27 @@ class StaffTokenRefreshView(APIView):
 
             return response
 
-        except (TokenError, User.DoesNotExist, KeyError):
+        except (
+            TokenError,
+            User.DoesNotExist,
+            KeyError,
+            AuthenticationFailed,
+        ):
 
             response = Response(
-                {"detail": "Your session has expired. Please log in again."},
+                {
+                    "detail": (
+                        "Your session has expired or is no "
+                        "longer active. Please log in again."
+                    )
+                },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
             clear_auth_cookies(response)
 
             return response
+
 
 
 # --------------------------------------------------
@@ -261,18 +301,31 @@ class StaffLogoutView(APIView):
 
                 user_id = refresh["user_id"]
 
-                User.objects.get(
+                user = User.objects.get(
                     pk=user_id,
                     is_active=True,
                     is_staff=True,
                 )
 
+                # Invalidate only the session represented
+                # by this refresh token.
+                if has_active_staff_session(refresh, user):
+                    ActiveStaffSession.objects.filter(
+                        user=user,
+                        session_id=uuid.UUID(
+                            str(refresh["sid"])
+                        ),
+                    ).delete()
+
+                # Blacklist this refresh token.
                 refresh.blacklist()
 
             except (
                 TokenError,
                 User.DoesNotExist,
                 KeyError,
+                ValueError,
+                TypeError,
             ):
                 pass
 

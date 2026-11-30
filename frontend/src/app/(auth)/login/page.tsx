@@ -82,13 +82,16 @@ export default function Login() {
         throw new Error("Staff access is required.");
       }
 
-      // 4. Update React authentication context
+      // 4. Create this tab's session marker
+      sessionStorage.setItem("staff_dashboard_session", "active");
+
+      // 5. Update React authentication context
       setAuthenticatedUser(userResponse.data);
 
-      // 5. Successful login
+      // 6. Successful login
       toast.success("Login successful!");
 
-      // 6. Navigate to dashboard
+      // 7. Navigate to dashboard
       router.replace("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
