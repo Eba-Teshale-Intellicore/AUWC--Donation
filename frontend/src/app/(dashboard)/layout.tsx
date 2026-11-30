@@ -25,6 +25,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     );
   }
 
+  if (!user) {
+    return null;
+  }
+
   return (
     <div className="flex min-h-screen bg-zinc-100 dark:bg-black">
       {/* Sidebar */}
