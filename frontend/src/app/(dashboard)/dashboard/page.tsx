@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/auth-context";
-import LogoutButton from "@/app/(auth)/login/logoutButton";
+import LogoutButton from "@/app/(dashboard)/(auth)/login/logoutButton";
 
 export default function DashboardPage() {
   const { user, isLoading } = useAuth();
