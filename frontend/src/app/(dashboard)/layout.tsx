@@ -1,5 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
+
+import { UserRound } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
 
 const navigation = [
   {
@@ -9,6 +14,17 @@ const navigation = [
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        <p className="text-zinc-900 dark:text-white">
+          Verifying authentication...
+        </p>
+      </main>
+    );
+  }
+
   return (
     <div className="flex min-h-screen bg-zinc-100 dark:bg-black">
       {/* Sidebar */}
@@ -63,8 +79,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             Admin Dashboard
           </h1>
 
-          <span className="text-sm text-zinc-500 dark:text-zinc-400">
-            Administration
+          <div>
+            <UserRound size={20} className="text-zinc-500 dark:text-zinc-400" />
+          </div>
+
+          <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+            {isLoading ? "Loading..." : (user?.username ?? "Unknown User")}
           </span>
         </header>
 
