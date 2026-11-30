@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import AuthLoading from "@/components/dashboard/ui/AuthLoading";
 import DashboardShell from "@/components/dashboard/layout/DashboardShell";
+import { AuthProvider } from "@/context/auth-context";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isLoading, setAuthenticatedUser } = useAuth();
@@ -44,5 +45,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return null;
   }
 
-  return <DashboardShell username={user.username}>{children}</DashboardShell>;
+  return (
+    <DashboardShell username={user.username}>
+      <AuthProvider>{children}</AuthProvider>
+    </DashboardShell>
+  );
 }
