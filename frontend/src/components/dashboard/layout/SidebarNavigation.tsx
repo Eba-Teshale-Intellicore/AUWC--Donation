@@ -6,6 +6,10 @@ const navigation = [
     href: "/dashboard",
   },
   {
+    name: "Staff",
+    href: "/dashboard/staff",
+  },
+  {
     name: "Donations",
     href: "/dashboard/donations",
   },
