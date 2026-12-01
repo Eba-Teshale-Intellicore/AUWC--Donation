@@ -98,17 +98,18 @@ export default function StaffPage() {
     void loadStaff();
   };
 
-  // 5. Input fields
+  // -------------------------------------------
+  // Input fields
   // -------------------------------------------
 
   const inputClass =
-    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 pl-10 pr-4 text-zinc-900 text-sm outline-none transition-colors bg-transparent transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
-  //
-  // 7. Primary button
+    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 pl-10 text-sm text-zinc-900 outline-none transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
+  // -------------------------------------------
+  // Primary button
   // -------------------------------------------
 
   const buttonClass =
-    "border border-zinc-200text-sm dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:w-auto group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-4 py-2.5 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none h-11 w-full rounded-lg border border-zinc-200 bg-white pl-10 pr-4 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 transition-all duration-200 ease-in-out hover:border-zinc-300 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:hover:border-zinc-600 dark:focus:border-[#A56BB8]";
+    "group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:border-[#89539F] hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none sm:w-auto";
 
   return (
     <div className="space-y-8">
@@ -192,7 +193,7 @@ export default function StaffPage() {
             type="button"
             onClick={handleRefresh}
             disabled={isLoading || isRefreshing}
-            className="border border-zinc-200text-sm dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:w-auto group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-4 py-2.5 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none h-11 border-zinc-200 pl-10 pr-4 outline-none placeholder:text-zinc-400 hover:border-zinc-300 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:bg-zinc-950 dark:placeholder:text-zinc-500 dark:hover:border-zinc-600 dark:focus:border-[#A56BB8]"
+            className={buttonClass}
           >
             <RefreshCw
               size={16}
@@ -203,15 +204,19 @@ export default function StaffPage() {
         </div>
 
         {/* Search and filters */}
-        <div className="flex flex-col gap-3 p-5 sm:flex-row">
+        {/* Search and Filters */}
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+          {/* Search Input */}
           <div className="relative min-w-0 flex-1">
             <Search
               size={18}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 transition-colors"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
             />
 
             <input
               type="search"
+              id="staff-search"
+              name="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, username, or email..."
@@ -220,15 +225,21 @@ export default function StaffPage() {
             />
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-transparent px-4 py-5 text-zinc-900 sm:w-auto sm:min-w-36 h-11 w-full cursor-pointer appearance-none rounded-lg border border-zinc-200 text-sm font-medium outline-none transition-all duration-200 hover:border-zinc-300 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-600 dark:focus:border-[#A56BB8]"
-          >
-            <option value="all">All Staff</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+          {/* Status Filter */}
+          <div className="w-full sm:w-48">
+            <select
+              id="staff-status"
+              name="status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter staff by status"
+              className="w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition-all duration-200 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:focus:border-[#A56BB8]"
+            >
+              <option value="all">All Staff</option>
+              <option value="active">Active Staff</option>
+              <option value="inactive">Inactive Staff</option>
+            </select>
+          </div>
         </div>
 
         {/* Error */}
