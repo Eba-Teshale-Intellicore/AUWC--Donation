@@ -203,7 +203,7 @@ export default function StaffPage() {
         </div>
 
         {/* Search and filters */}
-        <div className="grid grid-cols-1 gap-3 p-4 sm:flex sm:p-5">
+        <div className="grid grid-cols-1 gap-3 p-5 sm:flex sm:p-5">
           <div className="relative min-w-0 flex-1">
             <Search
               size={18}
@@ -222,7 +222,7 @@ export default function StaffPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 bg-transparent px-4 py-3 text-sm text-zinc-900 outline-none focus:border-[#A56BBB] sm:w-auto sm:min-w-36 dark:border-zinc-700 dark:text-white"
+            className="w-full rounded-lg border border-zinc-200 bg-transparent px-4 py-5 text-sm text-zinc-900 outline-none focus:border-[#A56BBB] sm:w-auto sm:min-w-36 dark:border-zinc-700 dark:text-white"
           >
             <option value="all">All Staff</option>
             <option value="active">Active</option>
