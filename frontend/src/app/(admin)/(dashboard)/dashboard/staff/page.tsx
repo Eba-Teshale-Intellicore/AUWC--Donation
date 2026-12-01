@@ -203,7 +203,7 @@ export default function StaffPage() {
         </div>
 
         {/* Search and filters */}
-        <div className="grid grid-cols-1 gap-3 p-5 sm:flex sm:p-5">
+        <div className="flex flex-col gap-3 p-5 sm:flex-row">
           <div className="relative min-w-0 flex-1">
             <Search
               size={18}
