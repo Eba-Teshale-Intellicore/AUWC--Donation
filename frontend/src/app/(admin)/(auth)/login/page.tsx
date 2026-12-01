@@ -5,7 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-
+import { ArrowRight, Loader2 } from "lucide-react";
 import api, { initializeCsrf } from "@/lib/axios";
 
 import { useAuth } from "@/context/auth-context";
@@ -113,97 +113,159 @@ export default function Login() {
     }
   };
 
-  return (
-    <div className="flex min-h-screen w-full flex-col bg-zinc-100 dark:bg-black">
-      <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5 text-zinc-900 dark:text-white">
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="flex min-h-[350px] w-full max-w-md flex-col gap-5 rounded-2xl border border-amber-600 p-10 text-center"
-        >
-          <h1 className="text-2xl font-black">Login</h1>
-          <div className="text-left">
-            <div className="mt-4">
-              <div className="w-full flex flex-col">
-                <label htmlFor="username" className="mb-3 block font-bold">
-                  Username
-                </label>
-                <input
-                  id="username"
-                  type="text"
-                  autoComplete="username"
-                  placeholder="Your username"
-                  value={username}
-                  required
-                  aria-invalid={!!error.username}
-                  aria-describedby={
-                    error.username ? "username-error" : undefined
-                  }
-                  onChange={(e) => {
-                    setUsername(e.target.value);
-                    setError((prev) => ({
-                      ...prev,
-                      username: undefined,
-                    }));
-                  }}
-                  className="w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
-                />
+  // -------------------------------------------
+  // 5. Reusable input styling
+  // -------------------------------------------
+  // -------------------------------------------
+  // 1. Main layout
+  // -------------------------------------------
 
-                {error.username && (
-                  <p
-                    id="username-error"
-                    className="mt-2 text-sm font-medium text-red-600"
-                  >
-                    {error.username}
-                  </p>
-                )}
-              </div>
-            </div>
+  const containerClass =
+    "flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white";
+
+  const mainClass =
+    "flex w-full flex-1 flex-col items-center justify-center px-4 py-5";
+
+  // -------------------------------------------
+  // 2. Login form card
+  // -------------------------------------------
+
+  const formClass =
+    "w-full max-w-sm space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-[#141416] sm:p-8";
+
+  // -------------------------------------------
+  // 3. Form heading
+  // -------------------------------------------
+
+  const headingWrapperClass =
+    "flex flex-col items-center gap-3 border-b border-zinc-200 pb-5 dark:border-zinc-800";
+
+  const headingClass = "text-xl font-black text-[#0B0B0C] dark:text-white";
+
+  const descriptionClass = "mt-1 text-xs text-zinc-500 dark:text-zinc-400";
+  // -------------------------------------------
+  // 4. Labels
+  // -------------------------------------------
+
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-zinc-800 dark:text-zinc-200";
+
+  // -------------------------------------------
+  // 5. Input fields
+  // -------------------------------------------
+
+  const inputClass =
+    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 text-zinc-900 outline-none transition-colors transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
+  // -------------------------------------------
+  // 6. Validation errors
+  // -------------------------------------------
+
+  const errorClass = "mt-2 text-sm text-red-600 dark:text-red-400";
+  // -------------------------------------------
+  // 7. Primary button
+  // -------------------------------------------
+
+  const buttonClass =
+    "group flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-6 py-3.5 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
+  // -------------------------------------------
+  // 8. Button icon
+  // -------------------------------------------
+
+  const buttonIconClass =
+    "h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-1";
+
+  // -------------------------------------------
+  // 9. Loading icon
+  // -------------------------------------------
+
+  const loadingIconClass = "h-5 w-5 animate-spin";
+
+  return (
+    <div className={containerClass}>
+      <main className={mainClass}>
+        <form onSubmit={handleSubmit} noValidate className={formClass}>
+          {/* Form heading */}
+          <div className={headingWrapperClass}>
+            <h2 className={headingClass}>Login</h2>
+            <p className={descriptionClass}>
+              Welcome Back to AUWC managemant !!!
+            </p>
           </div>
-          <div className="text-left">
-            <div className="mt-4 ">
-              <div className="w-full flex flex-col">
-                <label htmlFor="password" className="pb-3 block font-bold">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Your Password"
-                  value={password}
-                  required
-                  aria-invalid={!!error.password}
-                  aria-describedby={
-                    error.password ? "password-error" : undefined
-                  }
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setError((prev) => ({
-                      ...prev,
-                      password: undefined,
-                    }));
-                  }}
-                  className="w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
-                />
-                {error.password && (
-                  <p
-                    id="password-error"
-                    className="mt-2 text-sm font-medium text-red-600"
-                  >
-                    {error.password}
-                  </p>
-                )}
-              </div>
-            </div>
+          <div>
+            <label htmlFor="username" className={labelClass}>
+              Username
+            </label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autoComplete="username"
+              placeholder="Enter username"
+              value={username}
+              required
+              aria-invalid={!!error.username}
+              aria-describedby={error.username ? "username-error" : undefined}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setError((prev) => ({
+                  ...prev,
+                  username: undefined,
+                }));
+              }}
+              className={inputClass}
+            />
+            {error.username && (
+              <p id="username-error" className={errorClass}>
+                {error.username}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="password" className={labelClass}>
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Your Password"
+              value={password}
+              required
+              aria-invalid={!!error.password}
+              aria-describedby={error.password ? "password-error" : undefined}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError((prev) => ({
+                  ...prev,
+                  password: undefined,
+                }));
+              }}
+              className={inputClass}
+            />
+            {error.password && (
+              <p id="password-error" className={errorClass}>
+                {error.password}
+              </p>
+            )}
           </div>
           <div>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-8 w-full rounded-lg bg-amber-900 px-6 py-4 font-bold text-white transition hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className={buttonClass}
             >
-              {isSubmitting ? "Logging in..." : "Login"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className={loadingIconClass} />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign in to Dashboard</span>
+                  <ArrowRight className={buttonIconClass} strokeWidth={2.5} />
+                </>
+              )}
             </button>
           </div>
         </form>

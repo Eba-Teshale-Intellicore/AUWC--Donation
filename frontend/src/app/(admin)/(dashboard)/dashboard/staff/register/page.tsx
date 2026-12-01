@@ -207,16 +207,17 @@ export default function RegisterStaffPage() {
   // -------------------------------------------
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className=" space-y-8">
+      {/* mx-auto max-w-3xl */}
       {/* Page heading */}
 
       <section>
         <Link
           href="/dashboard/staff"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-amber-700 dark:hover:text-amber-500"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-zinc-400 dark:hover:text-zinc-400"
         >
           <ArrowLeft size={17} />
-          Back to Staff Management
+          Back
         </Link>
 
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
@@ -234,7 +235,7 @@ export default function RegisterStaffPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-8"
+        className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm max-w-4xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-8"
       >
         {/* Form heading */}
 

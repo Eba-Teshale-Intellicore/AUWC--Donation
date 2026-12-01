@@ -181,31 +181,48 @@ export default function Donate() {
     }
   };
 
+  // -------------------------------------------
+  //  Input fields
+  // -------------------------------------------
+
+  const inputClass =
+    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 text-zinc-900 outline-none transition-colors transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
+  //
+
+  // 7. Primary button
+  // -------------------------------------------
+
+  const buttonClass =
+    "mt-8 group flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-6 py-4 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
+  //
   return (
     <div className="flex min-h-screen w-full flex-col bg-zinc-100 dark:bg-black">
       <main className="w-full">
         <section className="relative w-full">
-          <div className="relative h-[450px] w-full overflow-hidden bg-zinc-900">
+          <div className="group relative h-[450px] w-full overflow-hidden bg-zinc-900">
             <Image
               src="/doantep.jpg"
               alt="Donation campaign"
               fill
               priority
               sizes="100vw"
-              className="object-cover object-center"
+              className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-red-500/30" />
+            {/* Soft purple overlay */}
+
+            <div className="pointer-events-none absolute inset-0 bg-[#521842]/40 transition-colors duration-500 group-hover:bg-[#521842]/50" />
           </div>
 
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center text-white mt-55 md:mt-55 lg:mt-55"
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center text-white mt-55 md:mt-55 lg:mt-55"
           >
             <h1 className="text-4xl font-black md:text-6xl">
               Make a Difference Today
             </h1>
+
             <p className="mt-4 max-w-xl text-lg">
               Together, we can support our community and create a better future.
             </p>
@@ -236,10 +253,15 @@ export default function Donate() {
                     type="button"
                     onClick={() => handlePresentAmount(amount)}
                     aria-pressed={selectedAmount === amount}
-                    className={`rounded-lg border px-6 py-3 font-semibold transition ${
+                    // className={`rounded-lg border px-6 py-3 font-semibold transition ${
+                    //   selectedAmount === amount
+                    //     ? "border-amber-900 bg-amber-900 text-white"
+                    //     : "border-amber-900 text-amber-600 hover:bg-amber-900 hover:text-white dark:text-amber-500"
+                    // }`}
+                    className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
                       selectedAmount === amount
-                        ? "border-amber-900 bg-amber-900 text-white"
-                        : "border-amber-900 text-amber-600 hover:bg-amber-900 hover:text-white dark:text-amber-500"
+                        ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
+                        : "border-[#E5D5EC] bg-white text-[#521842] hover:border-[#A56BB8] hover:bg-[#F8F3FA] dark:bg-zinc-950 dark:text-[#C8A2D8]"
                     }`}
                   >
                     {amount.toLocaleString()} Birr
@@ -261,7 +283,7 @@ export default function Donate() {
                   placeholder="Enter amount in Birr"
                   value={customAmount}
                   onChange={(e) => handleCustomAmount(e.target.value)}
-                  className="w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
+                  className={inputClass}
                 />
                 {errors.amount && (
                   <p className="mt-2 text-sm font-medium text-red-600">
@@ -310,7 +332,7 @@ export default function Donate() {
                           firstName: undefined,
                         }));
                       }}
-                      className="w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
+                      className={inputClass}
                     />
 
                     {errors.firstName && (
@@ -343,7 +365,7 @@ export default function Donate() {
                           lastName: undefined,
                         }));
                       }}
-                      className="w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
+                      className={inputClass}
                     />
                     {errors.lastName && (
                       <p
@@ -380,7 +402,7 @@ export default function Donate() {
                           email: undefined,
                         }));
                       }}
-                      className="mt-4 w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
+                      className={inputClass}
                     />
                     {errors.email && (
                       <p
@@ -417,7 +439,7 @@ export default function Donate() {
                           phoneNumber: undefined,
                         }));
                       }}
-                      className="mt-4 w-full rounded-lg border border-gray-500 bg-transparent px-4 py-3 outline-none focus:border-amber-500"
+                      className={inputClass}
                     />
                     {errors.phoneNumber && (
                       <p
@@ -434,7 +456,7 @@ export default function Donate() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="mt-8 w-full rounded-lg bg-amber-900 px-6 py-4 font-bold text-white transition hover:bg-amber-800"
+                  className={buttonClass}
                 >
                   {isSubmitting ? "Processing..." : "Next Step"}
                 </button>
