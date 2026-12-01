@@ -155,7 +155,7 @@ export default function Login() {
   // -------------------------------------------
 
   const inputClass =
-    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 text-zinc-900 outline-none transition-colors transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
+    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 text-zinc-900 text-sm outline-none transition-colors bg-transparent transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
   // -------------------------------------------
   // 6. Validation errors
   // -------------------------------------------

@@ -35,8 +35,10 @@ export default function StaffPage() {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+
   const [error, setError] = useState<string | null>(null);
 
   const loadStaff = useCallback(async () => {
@@ -44,11 +46,11 @@ export default function StaffPage() {
     setError(null);
 
     try {
-      const response = await api.get<StaffMember[] | PaginatedStaffResponse>(
+      const res = await api.get<StaffMember[] | PaginatedStaffResponse>(
         "/staff/",
       );
 
-      const data = response.data;
+      const data = res.data;
 
       const staffList = Array.isArray(data) ? data : data.results;
 
@@ -71,37 +73,49 @@ export default function StaffPage() {
   }, [loadStaff]);
 
   const filteredStaff = useMemo(() => {
-    return staff.filter((member) => {
+    return staff.filter((mem) => {
       const searchValue = search.toLowerCase();
 
       const matchesSearch =
-        member.username.toLowerCase().includes(searchValue) ||
-        member.email.toLowerCase().includes(searchValue) ||
-        member.first_name.toLowerCase().includes(searchValue) ||
-        member.last_name.toLowerCase().includes(searchValue);
+        mem.username.toLowerCase().includes(searchValue) ||
+        mem.email.toLowerCase().includes(searchValue) ||
+        mem.first_name.toLowerCase().includes(searchValue) ||
+        mem.last_name.toLowerCase().includes(searchValue);
 
       const matchesStatus =
         statusFilter === "all" ||
-        (statusFilter === "active" && member.is_active) ||
-        (statusFilter === "inactive" && !member.is_active);
+        (statusFilter === "active" && mem.is_active) ||
+        (statusFilter === "inactive" && !mem.is_active);
 
       return matchesSearch && matchesStatus;
     });
   }, [staff, search, statusFilter]);
 
-  const activeStaff = staff.filter((member) => member.is_active).length;
+  const activeStaff = staff.filter((mem) => mem.is_active).length;
 
   const handleRefresh = () => {
     setIsRefreshing(true);
     void loadStaff();
   };
 
+  // 5. Input fields
+  // -------------------------------------------
+
+  const inputClass =
+    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 pl-10 pr-4 text-zinc-900 text-sm outline-none transition-colors bg-transparent transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
+  //
+  // 7. Primary button
+  // -------------------------------------------
+
+  const buttonClass =
+    "border border-zinc-200text-sm dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:w-auto group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-4 py-2.5 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
+
   return (
     <div className="space-y-8">
       {/* Page heading */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
             Staff Management
           </h1>
 
@@ -112,7 +126,7 @@ export default function StaffPage() {
 
         <Link
           href="/dashboard/staff/register"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-amber-800"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-amber-800 sm:w-auto"
         >
           <UserPlus size={18} />
           Add Staff
@@ -120,8 +134,8 @@ export default function StaffPage() {
       </section>
 
       {/* Statistics */}
-      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        <div className="col-span-2 rounded-xl border border-zinc-200 bg-white p-4 sm:col-span-1 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center justify-between">
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Total Staff
@@ -134,7 +148,7 @@ export default function StaffPage() {
           </h2>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center justify-between">
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Active Staff
@@ -147,7 +161,7 @@ export default function StaffPage() {
           </h2>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center justify-between">
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Inactive Staff
@@ -155,7 +169,7 @@ export default function StaffPage() {
             <Users className="text-zinc-500" size={22} />
           </div>
 
-          <h2 className="mt-4 text-3xl font-bold text-zinc-900 dark:text-white">
+          <h2 className="mt-4 text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-white">
             {isLoading ? "..." : staff.length - activeStaff}
           </h2>
         </div>
@@ -163,7 +177,7 @@ export default function StaffPage() {
 
       {/* Staff directory */}
       <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex flex-col gap-4 border-b border-zinc-200 p-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-zinc-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-zinc-800">
           <div>
             <h2 className="font-semibold text-zinc-900 dark:text-white">
               Staff Directory
@@ -178,7 +192,7 @@ export default function StaffPage() {
             type="button"
             onClick={handleRefresh}
             disabled={isLoading || isRefreshing}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className={buttonClass}
           >
             <RefreshCw
               size={16}
@@ -189,8 +203,8 @@ export default function StaffPage() {
         </div>
 
         {/* Search and filters */}
-        <div className="flex flex-col gap-3 p-5 sm:flex-row">
-          <div className="relative flex-1">
+        <div className="grid grid-cols-1 gap-3 p-4 sm:flex sm:p-5">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
@@ -201,14 +215,14 @@ export default function StaffPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search username or email..."
-              className="w-full rounded-lg border border-zinc-200 bg-transparent py-3 pl-10 pr-4 text-sm outline-none focus:border-amber-700 dark:border-zinc-700"
+              className={inputClass}
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-zinc-200 bg-transparent px-4 py-3 text-sm outline-none focus:border-amber-700 dark:border-zinc-700"
+            className="w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none focus:border-[#A56BBB] sm:w-auto sm:min-w-36 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
           >
             <option value="all">All Staff</option>
             <option value="active">Active</option>
@@ -218,20 +232,97 @@ export default function StaffPage() {
 
         {/* Error */}
         {error && (
-          <div className="mx-5 mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-            {error}
+          <div className="mx-4 mb-4 flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:mx-5 sm:flex-row sm:items-center sm:justify-between dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+            <span className="break-words">{error}</span>
+
             <button
               type="button"
               onClick={handleRefresh}
-              className="ml-2 font-semibold underline"
+              disabled={isLoading || isRefreshing}
+              className="w-fit shrink-0 font-semibold underline disabled:opacity-50"
             >
               Try again
             </button>
           </div>
         )}
 
-        {/* Table */}
-        <div className="overflow-x-auto">
+        {/* Mobile View: Below sm (640px) */}
+        <div className="space-y-3 p-4 sm:hidden">
+          {isLoading ? (
+            <div className="py-10 text-center text-sm text-zinc-500">
+              Loading staff members...
+            </div>
+          ) : error ? (
+            <div className="py-10 text-center text-sm text-zinc-500">
+              Staff data is currently unavailable.
+            </div>
+          ) : filteredStaff.length === 0 ? (
+            <div className="py-10 text-center text-sm text-zinc-500">
+              No staff members found.
+            </div>
+          ) : (
+            filteredStaff.map((m) => (
+              <div
+                key={m.id}
+                className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+              >
+                {/* Staff Information */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-semibold text-zinc-900 dark:text-white">
+                      {m.first_name || m.username} {m.last_name}
+                    </h3>
+
+                    <p className="mt-1 text-xs text-zinc-500">@{m.username}</p>
+                  </div>
+
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                      m.is_active
+                        ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
+                        : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                    }`}
+                  >
+                    {m.is_active ? "Active" : "Inactive"}
+                  </span>
+                </div>
+
+                {/* Email */}
+                <div className="mt-4 flex min-w-0 items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                  <Mail size={15} className="shrink-0 text-zinc-400" />
+
+                  <span className="truncate text-sm text-zinc-600 dark:text-zinc-300">
+                    {m.email || "No email"}
+                  </span>
+                </div>
+
+                {/* Account Dates */}
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-xs text-zinc-500">Joined</p>
+
+                    <p className="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      {new Date(m.date_joined).toLocaleDateString()}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-zinc-500">Last Login</p>
+
+                    <p className="mt-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      {m.last_login
+                        ? new Date(m.last_login).toLocaleDateString()
+                        : "Never"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tablet and Desktop View: sm and above */}
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full text-left text-sm">
             <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800/60">
               <tr>
@@ -272,48 +363,47 @@ export default function StaffPage() {
                   </td>
                 </tr>
               ) : (
-                filteredStaff.map((member) => (
+                filteredStaff.map((m) => (
                   <tr
-                    key={member.id}
+                    key={m.id}
                     className="transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                   >
                     <td className="whitespace-nowrap px-5 py-4">
                       <div className="font-semibold text-zinc-900 dark:text-white">
-                        {member.first_name || member.username}{" "}
-                        {member.last_name}
+                        {m.first_name || m.username} {m.last_name}
                       </div>
 
                       <div className="mt-1 text-xs text-zinc-500">
-                        @{member.username}
+                        @{m.username}
                       </div>
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-zinc-600 dark:text-zinc-300">
                       <span className="inline-flex items-center gap-2">
                         <Mail size={15} />
-                        {member.email || "No email"}
+                        {m.email || "No email"}
                       </span>
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4">
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          member.is_active
+                          m.is_active
                             ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
                             : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                         }`}
                       >
-                        {member.is_active ? "Active" : "Inactive"}
+                        {m.is_active ? "Active" : "Inactive"}
                       </span>
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-zinc-500">
-                      {new Date(member.date_joined).toLocaleDateString()}
+                      {new Date(m.date_joined).toLocaleDateString()}
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-zinc-500">
-                      {member.last_login
-                        ? new Date(member.last_login).toLocaleDateString()
+                      {m.last_login
+                        ? new Date(m.last_login).toLocaleDateString()
                         : "Never"}
                     </td>
                   </tr>
