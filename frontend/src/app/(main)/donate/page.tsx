@@ -253,11 +253,6 @@ export default function Donate() {
                     type="button"
                     onClick={() => handlePresentAmount(amount)}
                     aria-pressed={selectedAmount === amount}
-                    // className={`rounded-lg border px-6 py-3 font-semibold transition ${
-                    //   selectedAmount === amount
-                    //     ? "border-amber-900 bg-amber-900 text-white"
-                    //     : "border-amber-900 text-amber-600 hover:bg-amber-900 hover:text-white dark:text-amber-500"
-                    // }`}
                     className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
                       selectedAmount === amount
                         ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
@@ -468,72 +463,3 @@ export default function Donate() {
     </div>
   );
 }
-
-// sonner(toast) using
-// toast.success("Success!");
-// toast.error("Something went wrong!");
-// toast.info("New information!");
-// toast.warning("Please check your input!");
-
-// 2. TanStack Query (React Query)
-
-// TanStack Query
-
-// Server-state management library
-
-// Fetching, caching and synchronizing data
-
-// Here is an important distinction:
-
-// Axios sends the request. TanStack Query manages the data returned from that request.
-
-// For example, imagine a product listing page.
-
-// Without TanStack Query, you would manually manage:
-// - Loading states.
-// - Error states.
-// - API requests.
-// - Cached responses.
-// - Refetching data.
-// - Synchronizing server data.
-// TanStack Query helps manage these responsibilities.
-
-// Example:
-// "use client";
-
-// import { useQuery } from "@tanstack/react-query";
-// import axios from "axios";
-
-// export default function Products() {
-//   const { data, isLoading, isError } = useQuery({
-//     queryKey: ["products"],
-
-//     queryFn: async () => {
-//       const response = await axios.get(
-//         "http://localhost:8000/api/v1/products/"
-//       );
-
-//       return response.data;
-//     },
-//   });
-
-//   if (isLoading) return <p>Loading...</p>;
-
-//   if (isError) return <p>Something went wrong.</p>;
-
-//   return (
-//     <div>
-//       {data.map((product: any) => (
-//         <p key={product.id}>{product.name}</p>
-//       ))}
-//     </div>
-//   );
-// }
-
-// Notice:
-// - queryKey: Identifies the cached data.
-// - queryFn: Defines how to fetch the data.
-// - isLoading: Indicates that data is loading.
-// - isError: Indicates that an error occurred.
-// - data: Contains the returned data.
-// Real-world example: When users visit the Sira service marketplace, TanStack Query can manage the fetching and caching of available services.
