@@ -125,10 +125,7 @@ export default function StaffPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/staff/register"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-amber-800 sm:w-auto"
-        >
+        <Link href="/dashboard/staff/register" className={buttonClass}>
           <UserPlus size={18} />
           Add Staff
         </Link>
