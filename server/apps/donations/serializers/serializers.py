@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from decimal import Decimal
-from .models import Donation
+from ..models import Donation
 
 
 class DonationSerializer(serializers.ModelSerializer):

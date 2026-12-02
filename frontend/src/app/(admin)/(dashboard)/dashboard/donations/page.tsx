@@ -1,3 +1,7 @@
+interface DonationPageProps {
+  id: string;
+}
+
 export default function DonationPage() {
   return (
     <div className="flex flex-col gap-4">
