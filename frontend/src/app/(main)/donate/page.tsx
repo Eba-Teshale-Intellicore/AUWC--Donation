@@ -72,43 +72,6 @@ export default function Donate() {
   const finalAmount =
     customAmount.trim() !== "" ? Number(customAmount) : selectedAmount;
 
-  // const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
-
-  // const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-  //   e.preventDefault();
-
-  //   if (!finalAmount || !Number.isFinite(finalAmount) || finalAmount <= 0) {
-  //     setError("Please select or enter a valid donation amount.");
-  //     return;
-  //   }
-  //   if (!firstName.trim() || !lastName.trim()) {
-  //     setError("Please enter your first and last name.");
-  //   }
-  //   if (!email.trim()) {
-  //     setError("Please enter your email. ");
-  //   }
-  //   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-  //     alert("Please enter a valid email address.");
-  //     return;
-  //   }
-  //   if (!phoneNumber.trim()) {
-  //     alert("Please enter your phone number.");
-  //     return;
-  //   }
-  //   const donationData = {
-  //     amount: finalAmount,
-  //     currency: "ETB",
-  //     firstName: firstName.trim(),
-  //     lastName: lastName.trim(),
-  //     email: email.trim(),
-  //     phoneNumber: phoneNumber.trim(),
-  //   };
-  //   setError("");
-
-  //   console.log("Donation Details:", donationData);
-
-  //   // Next: Send donationData to your Django API.
-  // };
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -143,14 +106,14 @@ export default function Donate() {
       currency: "ETB",
     };
 
-    console.log("Donation Details:", donationData);
+    // // console.log("Donation Details:", donationData);
 
     // Next: Send donationData to your Django API.
     setIsSubmitting(true);
     try {
       const res = await api.post("/donations/", donationData);
 
-      console.log("API Response:", res.data);
+      // console.log("API Response:", res.data);
       // Example: Django returns Chapa's checkout URL.
       const checkoutUrl = res.data.checkout_url;
 
@@ -163,14 +126,14 @@ export default function Donate() {
 
       window.location.assign(checkoutUrl);
     } catch (error) {
-      console.error("Donation error:", error);
+      // console.error("Donation error:", error);
 
       if (axios.isAxiosError(error)) {
         const message =
           error.response?.data?.message ??
           (error.code === "ECONNABORTED"
             ? "The request took too long. Please check your payment status before retrying."
-            : "Unable to connect to the donation server.");
+            : "Unable to connect to server.");
 
         toast.error(message);
       } else {

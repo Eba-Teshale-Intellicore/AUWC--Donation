@@ -62,6 +62,7 @@ class DonationManagementListView(generics.ListAPIView):
         "last_name",
         "email",
         "phone_number",
+        "reference",
         "chapa_tx_ref",
     ]
 

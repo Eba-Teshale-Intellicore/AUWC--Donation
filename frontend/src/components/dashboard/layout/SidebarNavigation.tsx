@@ -10,6 +10,8 @@ import {
   FileChartColumn,
 } from "lucide-react";
 
+import { useAuth } from "@/context/auth-context";
+
 const navigation = [
   {
     name: "Overview",
@@ -20,6 +22,7 @@ const navigation = [
     name: "Staff",
     href: "/dashboard/staff",
     icon: Users,
+    superuserOnly: true,
   },
   {
     name: "Donations",
@@ -46,6 +49,15 @@ export default function SidebarNavigation({
   onNavigate,
 }: SidebarNavigationProps) {
   const pathname = usePathname();
+  const { user } = useAuth();
+
+  const visibleNavigation = navigation.filter((item) => {
+    if (item.superuserOnly) {
+      return user?.is_superuser === true;
+    }
+
+    return true;
+  });
 
   return (
     <nav className="flex-1 space-y-2 overflow-y-auto p-4">
@@ -53,11 +65,11 @@ export default function SidebarNavigation({
         Workspace
       </p>
 
-      {navigation.map((item) => {
+      {visibleNavigation.map((item) => {
         const isActive =
           item.href === "/dashboard"
             ? pathname === item.href
-            : pathname.startsWith(item.href);
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
         const Icon = item.icon;
 

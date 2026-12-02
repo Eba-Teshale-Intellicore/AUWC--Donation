@@ -1,7 +1,7 @@
 import uuid
 
 from django.db import models
-
+from django.db.models import Q
 # Create your models here.
 
 class Donation(models.Model):
@@ -63,6 +63,12 @@ class Donation(models.Model):
     ordering = ["-created_at"]
     verbose_name = "Donation"
     verbose_name_plural = "Donations"
+    constraints = [
+    models.CheckConstraint(
+        condition=Q(amount__gt=0),
+        name="donation_amount_must_be_positive",
+    ),
+]
 
   def __str__(self):
     return f"{self.reference} - {self.amount} {self.currency}"

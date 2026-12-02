@@ -175,14 +175,12 @@ class StaffTokenObtainPairView(TokenObtainPairView):
 # --------------------------------------------------
 
 class CurrentUserView(APIView):
-
     permission_classes = [
         IsAuthenticated,
         IsStaffUser,
     ]
 
     def get(self, request):
-
         user = request.user
 
         return Response({
@@ -190,6 +188,7 @@ class CurrentUserView(APIView):
             "username": user.get_username(),
             "email": user.email,
             "is_staff": user.is_staff,
+            "is_superuser": user.is_superuser,
         })
 
 

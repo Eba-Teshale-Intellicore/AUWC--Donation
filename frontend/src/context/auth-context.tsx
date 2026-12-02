@@ -14,11 +14,20 @@ import axios from "axios";
 
 import api, { initializeCsrf } from "@/lib/axios";
 
+interface CurrentUserResponse {
+  id: number;
+  username: string;
+  email: string;
+  is_staff: boolean;
+  is_superuser: boolean;
+}
+
 export interface StaffUser {
   id: number;
   username: string;
   email: string;
   is_staff: boolean;
+  is_superuser: boolean;
 }
 
 interface AuthContextType {
@@ -64,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // 2. Check authenticated user.
-        const res = await api.get("/auth/me/");
+        const res = await api.get<CurrentUserResponse>("/auth/me/");
 
         if (!active) return;
 
@@ -87,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await initializeCsrf();
             await api.post("/auth/token/refresh/");
 
-            const res = await api.get("/auth/me/");
+            const res = await api.get<CurrentUserResponse>("/auth/me/");
 
             if (!active) return;
 
@@ -115,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [pathname, router]);
 
   return (
     <AuthContext.Provider

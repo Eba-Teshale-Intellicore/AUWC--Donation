@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -10,6 +12,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Mail,
+  AlertCircle,
 } from "lucide-react";
 
 import api from "@/lib/axios";
@@ -32,17 +35,34 @@ interface PaginatedStaffResponse {
 }
 
 export default function StaffPage() {
+  const { user, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+
   const [staff, setStaff] = useState<StaffMember[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [staffLoading, setStaffLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  const [totalStaff, setTotalStaff] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const loadStaff = useCallback(async () => {
-    setIsLoading(true);
+  // Superuser protection.
+  useEffect(() => {
+    if (!authLoading && !user?.is_superuser) {
+      router.replace("/dashboard");
+    }
+  }, [user, authLoading, router]);
+
+  // Load staff directory.
+  const loadStaff = useCallback(async (refresh = false) => {
+    if (refresh) {
+      setIsRefreshing(true);
+    } else {
+      setStaffLoading(true);
+    }
+
     setError(null);
 
     try {
@@ -52,9 +72,13 @@ export default function StaffPage() {
 
       const data = res.data;
 
-      const staffList = Array.isArray(data) ? data : data.results;
-
-      setStaff(staffList);
+      if (Array.isArray(data)) {
+        setStaff(data);
+        setTotalStaff(data.length);
+      } else {
+        setStaff(data.results);
+        setTotalStaff(data.count);
+      }
     } catch (err) {
       console.error("Staff loading error:", err);
 
@@ -63,14 +87,17 @@ export default function StaffPage() {
       setError(message);
       toast.error(message);
     } finally {
-      setIsLoading(false);
+      setStaffLoading(false);
       setIsRefreshing(false);
     }
   }, []);
 
+  // Only load staff after authentication confirms superuser access.
   useEffect(() => {
-    void loadStaff();
-  }, [loadStaff]);
+    if (!authLoading && user?.is_superuser) {
+      void loadStaff();
+    }
+  }, [authLoading, user, loadStaff]);
 
   const filteredStaff = useMemo(() => {
     return staff.filter((mem) => {
@@ -94,9 +121,14 @@ export default function StaffPage() {
   const activeStaff = staff.filter((mem) => mem.is_active).length;
 
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    void loadStaff();
+    void loadStaff(true);
   };
+
+  if (authLoading || !user?.is_superuser) {
+    return null;
+  }
+
+  // Keep your existing inputClass and buttonClass here.
 
   // -------------------------------------------
   // Input fields
@@ -110,7 +142,6 @@ export default function StaffPage() {
 
   const buttonClass =
     "group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:border-[#89539F] hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none sm:w-auto";
-
   return (
     <div className="space-y-8">
       {/* Page heading */}
@@ -134,15 +165,15 @@ export default function StaffPage() {
       {/* Statistics */}
       <section className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         <div className="col-span-2 rounded-xl border border-zinc-200 bg-white p-4 sm:col-span-1 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Total Staff
             </p>
             <Users className="text-amber-700" size={22} />
           </div>
 
-          <h2 className="mt-4 text-3xl font-bold text-zinc-900 dark:text-white">
-            {isLoading ? "..." : staff.length}
+          <h2 className="mt-4 text-3xl break-words font-bold text-zinc-900 dark:text-white">
+            {staffLoading ? "..." : totalStaff}
           </h2>
         </div>
 
@@ -154,8 +185,8 @@ export default function StaffPage() {
             <ShieldCheck className="text-green-600" size={22} />
           </div>
 
-          <h2 className="mt-4 text-3xl font-bold text-zinc-900 dark:text-white">
-            {isLoading ? "..." : activeStaff}
+          <h2 className="mt-4 text-3xl break-words font-bold text-zinc-900 dark:text-white">
+            {staffLoading ? "..." : activeStaff}
           </h2>
         </div>
 
@@ -167,8 +198,8 @@ export default function StaffPage() {
             <Users className="text-zinc-500" size={22} />
           </div>
 
-          <h2 className="mt-4 text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-white">
-            {isLoading ? "..." : staff.length - activeStaff}
+          <h2 className="mt-4 text-2xl break-words font-bold text-zinc-900 sm:text-3xl dark:text-white">
+            {staffLoading ? "..." : totalStaff - activeStaff}
           </h2>
         </div>
       </section>
@@ -189,7 +220,7 @@ export default function StaffPage() {
           <button
             type="button"
             onClick={handleRefresh}
-            disabled={isLoading || isRefreshing}
+            disabled={staffLoading || isRefreshing}
             className={buttonClass}
           >
             <RefreshCw
@@ -201,7 +232,6 @@ export default function StaffPage() {
         </div>
 
         {/* Search and filters */}
-        {/* Search and Filters */}
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
           {/* Search Input */}
           <div className="relative min-w-0 flex-1">
@@ -242,12 +272,15 @@ export default function StaffPage() {
         {/* Error */}
         {error && (
           <div className="mx-4 mb-4 flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:mx-5 sm:flex-row sm:items-center sm:justify-between dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-            <span className="break-words">{error}</span>
+            <span className="break-words">
+              <AlertCircle size={16} />
+              {error}
+            </span>
 
             <button
               type="button"
               onClick={handleRefresh}
-              disabled={isLoading || isRefreshing}
+              disabled={staffLoading || isRefreshing}
               className="w-fit shrink-0 font-semibold underline disabled:opacity-50"
             >
               Try again
@@ -257,7 +290,7 @@ export default function StaffPage() {
 
         {/* Mobile View: Below sm (640px) */}
         <div className="space-y-3 p-4 sm:hidden">
-          {isLoading ? (
+          {staffLoading ? (
             <div className="py-10 text-center text-sm text-zinc-500">
               Loading staff members...
             </div>
@@ -282,7 +315,9 @@ export default function StaffPage() {
                       {m.first_name || m.username} {m.last_name}
                     </h3>
 
-                    <p className="mt-1 text-xs text-zinc-500">@{m.username}</p>
+                    <p className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                      @{m.username}
+                    </p>
                   </div>
 
                   <span
@@ -344,7 +379,7 @@ export default function StaffPage() {
             </thead>
 
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {isLoading ? (
+              {staffLoading ? (
                 <tr>
                   <td
                     colSpan={5}

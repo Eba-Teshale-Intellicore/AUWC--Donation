@@ -60,6 +60,8 @@ class StaffRegistrationSerializer(serializers.ModelSerializer):
         read_only_fields = ["id"]
 
     def validate_username(self, value):
+        value = value.strip().lower()
+        
         if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError(
                 "This username is already registered."
@@ -142,6 +144,30 @@ class StaffUpdateSerializer(serializers.ModelSerializer):
         if existing_email.exists():
             raise serializers.ValidationError(
                 "This email is already registered."
+            )
+        return value
+    
+    def validate_username(self, value):
+        value = value.strip().lower()
+
+
+        existing_user = User.objects.filter(
+            username__iexact=value
+        ).exclude(
+            pk=self.instance.pk
+        )
+
+        if existing_user.exists():
+            raise serializers.ValidationError(
+                "This username is already registered."
+            )
+
+        return value
+    
+    def validate_is_active(self, value):
+        if self.instance.pk == self.context["request"].user.pk and not value:
+            raise serializers.ValidationError(
+                "You cannot deactivate your own account."
             )
 
         return value

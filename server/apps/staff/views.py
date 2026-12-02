@@ -27,10 +27,11 @@ class StaffViewSet(ModelViewSet):
     DELETE destroy: superuser.
     """
 
-    queryset = User.objects.filter(
-        is_staff=True,
-        is_superuser=False,
-    ).order_by("-date_joined")
+    def get_queryset(self):
+        return User.objects.filter(
+            is_staff=True,
+            is_superuser=False,
+        ).order_by("-date_joined")
 
     def get_permissions(self):
         if self.action in [
