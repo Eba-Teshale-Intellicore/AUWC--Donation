@@ -250,7 +250,7 @@ export default function RegisterStaffPage() {
             </h2>
 
             <p className="mt-1 text-xs text-zinc-500">
-              Enter the new staff member's details.
+              Enter the new staff member&apos;s details.
             </p>
           </div>
         </div>

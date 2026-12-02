@@ -144,6 +144,9 @@ export default function DonationPage() {
   }, [search]);
   // load Donations and Summary data from the API
   const loadDonations = useCallback(async () => {
+    // Defer state updates beyond the synchronous effect call.
+    await Promise.resolve();
+
     setIsLoading(true);
     setError(null);
 
@@ -187,6 +190,9 @@ export default function DonationPage() {
   }, [loadDonations]);
 
   const loadSummary = useCallback(async () => {
+    // Defer state updates beyond the synchronous effect call.
+    await Promise.resolve();
+
     setIsSummaryLoading(true);
     setSummaryError(null);
 
@@ -205,7 +211,6 @@ export default function DonationPage() {
       setIsSummaryLoading(false);
     }
   }, []);
-
   useEffect(() => {
     void loadSummary();
   }, [loadSummary]);
