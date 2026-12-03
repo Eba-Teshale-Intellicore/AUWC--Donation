@@ -9,7 +9,7 @@ export default function Event() {
       <main>
         <section className="relative h-[280px] overflow-hidden bg-zinc-900 sm:h-[320px] lg:h-[360px]">
           <Image
-            src="/event1.jpg"
+            src="/event2.jpg"
             alt="Community members supporting a shared mission"
             fill
             priority
