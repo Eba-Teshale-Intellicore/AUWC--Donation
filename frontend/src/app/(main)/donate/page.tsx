@@ -174,7 +174,7 @@ export default function Donate() {
         {/* Hero */}
         <section className="relative h-[280px] overflow-hidden bg-zinc-900 sm:h-[320px] lg:h-[360px]">
           <Image
-            src="/doantep.jpg"
+            src="/doante.jpg"
             alt="Community members supporting a shared mission"
             fill
             priority
