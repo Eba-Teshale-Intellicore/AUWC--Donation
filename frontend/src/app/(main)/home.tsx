@@ -34,17 +34,14 @@ export default function Homes() {
             celebrate special moments, and create lasting impact.
           </p>
         </motion.div>
-        <div className="my-5 flex items-center justify-between pb-10 md:pb-1">
+        <div className="my-5 flex items-center justify-between gap-4 pb-10 md:pb-1">
           <Link href="/donate" className={buttonClass}>
             Donate Now
           </Link>
 
           <button
             type="button"
-            className={
-              buttonClass +
-              "border border-[#A56BB8] bg-zinc-900 hover:bg-[#89539F] "
-            }
+            className={`${buttonClass} border border-[#A56BB8] bg-zinc-900 hover:bg-[#89539F]`}
           >
             Get Tickets
           </button>
