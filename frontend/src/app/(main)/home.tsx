@@ -41,7 +41,10 @@ export default function Homes() {
 
           <button
             type="button"
-            className="cursor-pointer rounded-lg border border-[#A56BB8] px-8 py-3 font-semibold text-[#A56BB8] transition hover:bg-[#89539F] hover:text-zinc-900"
+            className={
+              buttonClass +
+              "border border-[#A56BB8] transition hover:bg-[#A56BB8] "
+            }
           >
             Get Tickets
           </button>
