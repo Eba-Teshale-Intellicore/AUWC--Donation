@@ -7,13 +7,14 @@ import { toast } from "sonner";
 import axios from "axios";
 import api from "@/lib/axios";
 import { motion } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { HandCoins, Loader2, Mail, Phone, User, UserRound } from "lucide-react";
 
 const donationSchema = z.object({
   amount: z
     .number()
     .finite("Please enter a valid amount")
-    .positive("Donation amount must be greater than zero"),
+    .positive("Donation amount must be greater than zero")
+    .max(500_000, "Maximum donation is 500,000 ETB"),
 
   firstName: z
     .string()
@@ -25,12 +26,19 @@ const donationSchema = z.object({
     .trim()
     .min(2, "Last name must contain at least 2 characters"),
 
-  email: z.email("Please enter a valid email address").trim(),
+  email: z.string().trim().email("Please enter a valid email address"),
 
+  // phoneNumber: z
+  //   .string()
+  //   .trim()
+  //   .regex(/^\+?[0-9]{10,15}$/, "Please enter a valid phone number"),
   phoneNumber: z
     .string()
     .trim()
-    .regex(/^\+?[0-9]{10,15}$/, "Please enter a valid phone number"),
+    .regex(
+      /^(09|07)\d{8}$|^\+251[79]\d{8}$/,
+      "Enter a valid Ethiopian phone number",
+    ),
 });
 
 type DonationData = z.infer<typeof donationSchema>;
@@ -107,15 +115,11 @@ export default function Donate() {
       currency: "ETB",
     };
 
-    // // console.log("Donation Details:", donationData);
-
-    // Next: Send donationData to your Django API.
+    // Next: Send donationData to your Server API.
     setIsSubmitting(true);
     try {
       const res = await api.post("/donations/", donationData);
 
-      // console.log("API Response:", res.data);
-      // Example: Django returns Chapa's checkout URL.
       const checkoutUrl = res.data.checkout_url;
 
       if (!checkoutUrl) {
@@ -123,12 +127,16 @@ export default function Donate() {
         return;
       }
 
+      const parsedUrl = new URL(checkoutUrl);
+
+      if (parsedUrl.origin !== "https://checkout.chapa.co") {
+        toast.error("Invalid payment checkout URL.");
+        return;
+      }
+      window.location.assign(parsedUrl.toString());
       toast.success("Donation initialized successfully!");
-
-      window.location.assign(checkoutUrl);
+      return;
     } catch (error) {
-      // console.error("Donation error:", error);
-
       if (axios.isAxiosError(error)) {
         const message =
           error.response?.data?.message ??
@@ -150,7 +158,7 @@ export default function Donate() {
   // -------------------------------------------
 
   const inputClass =
-    "w-full rounded-lg border border-[#E5D5EC] bg-white px-4 py-3 text-zinc-900 outline-none transition-colors transition-all duration-200 placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#A56BB8]";
+    "w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500";
   //
 
   // 7. Primary button
@@ -181,7 +189,7 @@ export default function Donate() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center text-white mt-55 md:mt-55 lg:mt-55"
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center text-white"
           >
             <h1 className="text-4xl font-black md:text-6xl">
               Make a Difference Today
@@ -213,8 +221,9 @@ export default function Donate() {
                   <h2 className="font-semibold text-zinc-900 dark:text-white">
                     Select an Amount to Donate
                   </h2>
+
                   <p className="mt-1 text-sm text-zinc-500">
-                    donation record(s) found
+                    Choose the amount you would like to contribute.
                   </p>
                 </div>
               </div>
@@ -242,12 +251,18 @@ export default function Donate() {
                     <h2 className="font-semibold text-zinc-900 dark:text-white">
                       Enter Custom Amount
                     </h2>
-                    <p className="mt-1 text-sm text-zinc-500">
-                      donation record(s) found
+                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                      Enter the amount you would like to contribute.
                     </p>
                   </div>
+                  <label
+                    htmlFor="customAmount"
+                    className="mb-2 block text-sm font-medium"
+                  >
+                    Custom donation amount (ETB)
+                  </label>
                   <div className="relative flex-1">
-                    <Search
+                    <HandCoins
                       size={18}
                       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
                     />
@@ -256,12 +271,13 @@ export default function Donate() {
                       type="number"
                       id="customAmount"
                       min="1"
+                      max="500000"
                       step="0.01"
+                      inputMode="decimal"
                       name="customAmount"
                       value={customAmount}
                       onChange={(e) => handleCustomAmount(e.target.value)}
                       placeholder="Enter amount in Birr"
-                      aria-label="custom amount"
                       className={inputClass + " pl-10"}
                     />
                     {errors.amount && (
@@ -288,18 +304,21 @@ export default function Donate() {
             <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="min-w-0">
                 <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
-                  Support Our Fellow Mission
+                  Donor Information
                 </h1>
 
                 <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                  Give your offering or special donation online and help us
-                  continue serving our Fellow community.
+                  Enter your information to continue with your donation.
                 </p>
               </div>
             </section>
             <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
               <div>
-                <form onSubmit={handleSubmit} noValidate className="max-w-lg">
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="max-w-lg space-y-5 p-5 sm:p-6"
+                >
                   <div>
                     <h2 className="font-semibold text-zinc-900 dark:text-white">
                       Your Name
@@ -310,14 +329,14 @@ export default function Donate() {
                           First Name
                         </label>
                         <div className="relative flex-1">
-                          <Search
+                          <User
                             size={18}
                             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
                           />
                           <input
                             type="text"
-                            id="First Name"
-                            name="first name"
+                            id="firstName"
+                            name="firstName"
                             value={firstName}
                             required
                             aria-invalid={!!errors.firstName}
@@ -333,6 +352,7 @@ export default function Donate() {
                             }}
                             placeholder="your first name... "
                             aria-label="First name"
+                            autoComplete="given-name"
                             className={inputClass + " pl-10"}
                           />{" "}
                         </div>
@@ -350,14 +370,14 @@ export default function Donate() {
                           Last Name
                         </label>
                         <div className="relative flex-1">
-                          <Search
+                          <UserRound
                             size={18}
                             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
                           />
                           <input
                             type="text"
                             id="lastName"
-                            name="lastnname"
+                            name="lastName"
                             value={lastName}
                             required
                             aria-invalid={!!errors.lastName}
@@ -373,6 +393,7 @@ export default function Donate() {
                             }}
                             placeholder="your last name... "
                             aria-label="Last name"
+                            autoComplete="family-name"
                             className={inputClass + " pl-10"}
                           />
                         </div>
@@ -398,13 +419,14 @@ export default function Donate() {
                           Email
                         </label>
                         <div className="relative flex-1">
-                          <Search
+                          <Mail
                             size={18}
                             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
                           />
                           <input
                             type="email"
                             id="email"
+                            name="email"
                             value={email}
                             required
                             aria-invalid={!!errors.email}
@@ -419,7 +441,8 @@ export default function Donate() {
                               }));
                             }}
                             placeholder="Email address"
-                            aria-label="Last name"
+                            aria-label="Email address"
+                            autoComplete="email"
                             className={inputClass + " pl-10"}
                           />
                         </div>
@@ -445,33 +468,32 @@ export default function Donate() {
                           Phone
                         </label>
                         <div className="relative flex-1">
-                          <div className="relative flex-1">
-                            <Search
-                              size={18}
-                              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-                            />
+                          <Phone
+                            size={18}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                          />
 
-                            <input
-                              type="tel"
-                              id="phone"
-                              value={phoneNumber}
-                              required
-                              aria-invalid={!!errors.phoneNumber}
-                              aria-describedby={
-                                errors.phoneNumber ? "phone-error" : undefined
-                              }
-                              onChange={(e) => {
-                                setPhoneNumber(e.target.value);
-                                setErrors((prev) => ({
-                                  ...prev,
-                                  phoneNumber: undefined,
-                                }));
-                              }}
-                              placeholder="Phone number"
-                              aria-label="Phone Number"
-                              className={inputClass + " pl-10"}
-                            />
-                          </div>
+                          <input
+                            type="tel"
+                            id="phone"
+                            name="phoneNumber"
+                            value={phoneNumber}
+                            required
+                            aria-invalid={!!errors.phoneNumber}
+                            aria-describedby={
+                              errors.phoneNumber ? "phone-error" : undefined
+                            }
+                            onChange={(e) => {
+                              setPhoneNumber(e.target.value);
+                              setErrors((prev) => ({
+                                ...prev,
+                                phoneNumber: undefined,
+                              }));
+                            }}
+                            placeholder="Phone number"
+                            autoComplete="tel"
+                            className={inputClass + " pl-10"}
+                          />
                           {errors.phoneNumber && (
                             <p
                               id="phone-error"
@@ -499,7 +521,7 @@ export default function Donate() {
                         </>
                       ) : (
                         <>
-                          <span>Next Step </span>
+                          <span>Continue to Payment</span>
                         </>
                       )}
                     </button>
