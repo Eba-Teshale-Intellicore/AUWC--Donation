@@ -203,7 +203,7 @@ export default function Donate() {
         {/* Donation content */}
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           <div className="mb-8">
-            <h1 className="text-3xl leading-tight font-black text-zinc-900 sm:text-2xl dark:text-white">
+            <h1 className="text-4xl leading-tight font-black md:text-5xl text-zinc-900 sm:text-2xl dark:text-white">
               Make Your Donation
             </h1>
 
