@@ -15,6 +15,8 @@ const imageData = [
 ];
 
 export default function Homes() {
+  const buttonClass =
+    "cursor-pointer mt-8 group flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-6 py-4 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
   return (
     <div className="flex min-h-screen w-full flex-col">
       <main className="flex w-full flex-1 flex-col items-center justify-center px-1 py-25 md:py-18">
@@ -33,16 +35,13 @@ export default function Homes() {
           </p>
         </motion.div>
         <div className="my-5 flex items-center justify-center gap-12.5 pb-10 md:pb-1">
-          <Link
-            href="/donate"
-            className="cursor-pointer rounded-lg border border-amber-900 bg-amber-900 px-8 py-3 font-semibold text-white transition hover:bg-amber-800"
-          >
+          <Link href="/donate" className={buttonClass}>
             Donate Now
           </Link>
 
           <button
             type="button"
-            className="cursor-pointer rounded-lg border border-amber-900 px-8 py-3 font-semibold text-amber-900 transition hover:bg-amber-50"
+            className="cursor-pointer rounded-lg border border-[#A56BB8] px-8 py-3 font-semibold text-[#A56BB8] transition hover:bg-[#89539F] hover:text-zinc-900"
           >
             Get Tickets
           </button>
