@@ -24,7 +24,7 @@ export default function Homes() {
           transition={{ duration: 0.8 }}
           className="flex flex-col items-center justify-center"
         >
-          <h1 className="max-w-[650px] py-10 text-center text-3xl leading-tight font-black md:text-5xl text-white">
+          <h1 className="max-w-[650px] py-10 text-center text-3xl leading-tight font-black md:text-5xl text-zinc-900 dark:text-white">
             AUWC Evasue Community Events, Donations & Fundraising
           </h1>
           <p className="mb-8 max-w-[500px] text-center text-gray-500">
