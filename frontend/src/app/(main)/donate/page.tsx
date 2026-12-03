@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import axios from "axios";
 import api from "@/lib/axios";
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
 
 const donationSchema = z.object({
   amount: z
@@ -191,23 +192,23 @@ export default function Donate() {
             </p>
           </motion.div>
         </section>
+        <div className="space-y-8 mx-auto mt-4 flex  flex-col gap-8 px-6 py-10 lg:flex-row lg:px-10">
+          {/* max-w-7xl */}
+          <div className="w-full flex-1 text-zinc-900 dark:text-white">
+            <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="min-w-0">
+                <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
+                  Support Our Fellow Mission
+                </h1>
 
-        <section className="mx-auto mt-4 flex max-w-7xl flex-col gap-8 px-6 py-10 md:flex-row md:px-10">
-          {/* Left Column: Amount Selection */}
-          {/* <div className="w-full flex-1 text-zinc-900 dark:text-white"> */}
-          <div className="space-y-8">
-            <div className="min-w-0">
-              <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
-                Support Our Fellow Mission
-              </h1>
-
-              <p className="mt-2 text-sm max-w-xl text-left text-zinc-500 dark:text-zinc-400">
-                Give your offering or special donation online and help us
-                continue serving our Fellow community.
-              </p>
-            </div>
+                <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+                  Give your offering or special donation online and help us
+                  continue serving our Fellow community.
+                </p>
+              </div>
+            </section>
             <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="mt-8">
+              <div className="border-b border-zinc-200 p-4 sm:p-5 dark:border-zinc-800">
                 <div>
                   <h2 className="font-semibold text-zinc-900 dark:text-white">
                     Select an Amount to Donate
@@ -216,7 +217,8 @@ export default function Donate() {
                     donation record(s) found
                   </p>
                 </div>
-
+              </div>
+              <div className="space-y-4 border-b border-zinc-200 p-4 sm:p-5 dark:border-zinc-800">
                 <div className="my-5 flex flex-wrap items-center gap-5">
                   {amounts.map((amount) => (
                     <button
@@ -224,213 +226,363 @@ export default function Donate() {
                       type="button"
                       onClick={() => handlePresentAmount(amount)}
                       aria-pressed={selectedAmount === amount}
-                      className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
-                        selectedAmount === amount
-                          ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
-                          : "border-[#E5D5EC] bg-white text-[#521842] hover:border-[#A56BB8] hover:bg-[#F8F3FA] dark:bg-zinc-950 dark:text-[#C8A2D8]"
-                      }`}
+                      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] px-4 py-3 text-sm font-bold text-zinc-900 transition-all duration-200 hover:bg-[#89539F]
+                        dark:text-white ${
+                          selectedAmount === amount
+                            ? "bg-[#A56BB8] shadow-md shadow-purple-900/15"
+                            : "dark:bg-zinc-950"
+                        }`}
                     >
                       {amount.toLocaleString()} Birr
                     </button>
                   ))}
                 </div>
+                <div className="border-b border-zinc-200 p-4 sm:p-5 dark:border-zinc-800">
+                  <div>
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
+                      Enter Custom Amount
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-500">
+                      donation record(s) found
+                    </p>
+                  </div>
+                  <div className="relative flex-1">
+                    <Search
+                      size={18}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                    />
+
+                    <input
+                      type="number"
+                      id="customAmount"
+                      min="1"
+                      step="0.01"
+                      name="customAmount"
+                      value={customAmount}
+                      onChange={(e) => handleCustomAmount(e.target.value)}
+                      placeholder="Enter amount in Birr"
+                      aria-label="custom amount"
+                      className={inputClass + " pl-10"}
+                    />
+                    {errors.amount && (
+                      <p className="mt-2 text-sm font-medium text-red-600">
+                        {errors.amount}
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-8">
+                    <p className="text-lg text-gray-500 dark:text-gray-400">
+                      Your donation amount:
+                    </p>
+                    <p className="mt-2 text-3xl font-black text-amber-600 dark:text-amber-500">
+                      {finalAmount && finalAmount > 0
+                        ? `${finalAmount.toLocaleString()} Birr`
+                        : "Select an amount"}
+                    </p>
+                  </div>
+                </div>
               </div>
             </section>
+          </div>
+          <div className="w-full flex-1 text-zinc-900 dark:text-white">
+            <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="min-w-0">
+                <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
+                  Support Our Fellow Mission
+                </h1>
 
-            <div className="mt-8 max-w-md">
-              <label htmlFor="customAmount" className="font-black md:text-2xl">
-                Enter Custom Amount
-              </label>
-              <div className="mt-4">
-                <input
-                  id="customAmount"
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  placeholder="Enter amount in Birr"
-                  value={customAmount}
-                  onChange={(e) => handleCustomAmount(e.target.value)}
-                  className={inputClass}
-                />
-                {errors.amount && (
-                  <p className="mt-2 text-sm font-medium text-red-600">
-                    {errors.amount}
-                  </p>
-                )}
+                <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+                  Give your offering or special donation online and help us
+                  continue serving our Fellow community.
+                </p>
               </div>
+            </section>
+            <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <div>
+                <form onSubmit={handleSubmit} noValidate className="max-w-lg">
+                  <div>
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
+                      Your Name
+                    </h2>
+                    <div className=" flex flex-row gap-3">
+                      <div className="w-full">
+                        <label htmlFor="firstName" className="sr-only">
+                          First Name
+                        </label>
+                        <div className="relative flex-1">
+                          <Search
+                            size={18}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                          />
+                          <input
+                            type="text"
+                            id="First Name"
+                            name="first name"
+                            value={firstName}
+                            required
+                            aria-invalid={!!errors.firstName}
+                            aria-describedby={
+                              errors.firstName ? "firstName-error" : undefined
+                            }
+                            onChange={(e) => {
+                              setFirstName(e.target.value);
+                              setErrors((prev) => ({
+                                ...prev,
+                                firstName: undefined,
+                              }));
+                            }}
+                            placeholder="your first name... "
+                            aria-label="First name"
+                            className={inputClass + " pl-10"}
+                          />{" "}
+                        </div>
+                        {errors.firstName && (
+                          <p
+                            id="firstName-error"
+                            className="mt-2 text-sm font-medium text-red-600"
+                          >
+                            {errors.firstName}
+                          </p>
+                        )}
+                      </div>
+                      <div className="w-full">
+                        <label htmlFor="lastName" className="sr-only">
+                          Last Name
+                        </label>
+                        <div className="relative flex-1">
+                          <Search
+                            size={18}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                          />
+                          <input
+                            type="text"
+                            id="lastName"
+                            name="lastnname"
+                            value={lastName}
+                            required
+                            aria-invalid={!!errors.lastName}
+                            aria-describedby={
+                              errors.lastName ? "lastName-error" : undefined
+                            }
+                            onChange={(e) => {
+                              setLastName(e.target.value);
+                              setErrors((prev) => ({
+                                ...prev,
+                                lastName: undefined,
+                              }));
+                            }}
+                            placeholder="your last name... "
+                            aria-label="Last name"
+                            className={inputClass + " pl-10"}
+                          />
+                        </div>
 
-              <div className="mt-8">
-                <p className="text-lg text-gray-500 dark:text-gray-400">
-                  Your donation amount:
-                </p>
-                <p className="mt-2 text-3xl font-black text-amber-600 dark:text-amber-500">
-                  {finalAmount && finalAmount > 0
-                    ? `${finalAmount.toLocaleString()} Birr`
-                    : "Select an amount"}
-                </p>
+                        {errors.lastName && (
+                          <p
+                            id="lastName-error"
+                            className="mt-2 text-sm font-medium text-red-600"
+                          >
+                            {errors.lastName}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
+                      Email
+                    </h2>
+                    <div className=" flex flex-row gap-3">
+                      <div className="w-full">
+                        <label htmlFor="email" className="sr-only">
+                          Email
+                        </label>
+                        <div className="relative flex-1">
+                          <Search
+                            size={18}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                          />
+                          <input
+                            type="email"
+                            id="email"
+                            value={email}
+                            required
+                            aria-invalid={!!errors.email}
+                            aria-describedby={
+                              errors.email ? "email-error" : undefined
+                            }
+                            onChange={(e) => {
+                              setEmail(e.target.value);
+                              setErrors((prev) => ({
+                                ...prev,
+                                email: undefined,
+                              }));
+                            }}
+                            placeholder="Email address"
+                            aria-label="Last name"
+                            className={inputClass + " pl-10"}
+                          />
+                        </div>
+
+                        {errors.email && (
+                          <p
+                            id="email-error"
+                            className="mt-2 text-sm font-medium text-red-600"
+                          >
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
+                      Phone
+                    </h2>
+                    <div className=" flex flex-row gap-3">
+                      <div className="w-full">
+                        <label htmlFor="phone" className="sr-only">
+                          Phone
+                        </label>
+                        <div className="relative flex-1">
+                          <div className="relative flex-1">
+                            <Search
+                              size={18}
+                              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                            />
+
+                            <input
+                              type="tel"
+                              id="phone"
+                              value={phoneNumber}
+                              required
+                              aria-invalid={!!errors.phoneNumber}
+                              aria-describedby={
+                                errors.phoneNumber ? "phone-error" : undefined
+                              }
+                              onChange={(e) => {
+                                setPhoneNumber(e.target.value);
+                                setErrors((prev) => ({
+                                  ...prev,
+                                  phoneNumber: undefined,
+                                }));
+                              }}
+                              placeholder="Phone number"
+                              aria-label="Phone Number"
+                              className={inputClass + " pl-10"}
+                            />
+                          </div>
+                          {errors.phoneNumber && (
+                            <p
+                              id="phone-error"
+                              className="mt-2 text-sm font-medium text-red-600"
+                            >
+                              {errors.phoneNumber}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className={buttonClass}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          {" "}
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          <span>Processing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Next Step </span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+          </div>
+          {/* <section className="mx-auto mt-4 flex max-w-7xl flex-col gap-8 px-6 py-10 md:flex-row md:px-10">
+
+            <div className="space-y-8">
+              <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="mt-8">
+                  <div>
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
+                      Select an Amount to Donate
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-500">
+                      donation record(s) found
+                    </p>
+                  </div>
+
+                  <div className="my-5 flex flex-wrap items-center gap-5">
+                    {amounts.map((amount) => (
+                      <button
+                        key={amount}
+                        type="button"
+                        onClick={() => handlePresentAmount(amount)}
+                        aria-pressed={selectedAmount === amount}
+                        className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
+                          selectedAmount === amount
+                            ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
+                            : "border-[#E5D5EC] bg-white text-[#521842] hover:border-[#A56BB8] hover:bg-[#F8F3FA] dark:bg-zinc-950 dark:text-[#C8A2D8]"
+                        }`}
+                      >
+                        {amount.toLocaleString()} Birr
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <div className="mt-8 max-w-md">
+                <label
+                  htmlFor="customAmount"
+                  className="font-black md:text-2xl"
+                >
+                  Enter Custom Amount
+                </label>
+                <div className="mt-4">
+                  <input
+                    id="customAmount"
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    placeholder="Enter amount in Birr"
+                    value={customAmount}
+                    onChange={(e) => handleCustomAmount(e.target.value)}
+                    className={inputClass}
+                  />
+                  {errors.amount && (
+                    <p className="mt-2 text-sm font-medium text-red-600">
+                      {errors.amount}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-8">
+                  <p className="text-lg text-gray-500 dark:text-gray-400">
+                    Your donation amount:
+                  </p>
+                  <p className="mt-2 text-3xl font-black text-amber-600 dark:text-amber-500">
+                    {finalAmount && finalAmount > 0
+                      ? `${finalAmount.toLocaleString()} Birr`
+                      : "Select an amount"}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Right Column: Donor Details */}
-          <div className="w-full flex-1 text-zinc-900 dark:text-white md:pt-2">
-            <form onSubmit={handleSubmit} noValidate className="max-w-lg">
-              <div>
-                <p className="font-black md:text-2xl">Your Name</p>
-                <div className="mt-4 flex flex-row gap-5">
-                  <div className="w-full">
-                    <label htmlFor="firstName" className="sr-only">
-                      First Name
-                    </label>
-                    <input
-                      id="firstName"
-                      type="text"
-                      placeholder="First name"
-                      value={firstName}
-                      required
-                      aria-invalid={!!errors.firstName}
-                      aria-describedby={
-                        errors.firstName ? "firstName-error" : undefined
-                      }
-                      onChange={(e) => {
-                        setFirstName(e.target.value);
-                        setErrors((prev) => ({
-                          ...prev,
-                          firstName: undefined,
-                        }));
-                      }}
-                      className={inputClass}
-                    />
-
-                    {errors.firstName && (
-                      <p
-                        id="firstName-error"
-                        className="mt-2 text-sm font-medium text-red-600"
-                      >
-                        {errors.firstName}
-                      </p>
-                    )}
-                  </div>
-                  <div className="w-full">
-                    <label htmlFor="lastName" className="sr-only">
-                      Last Name
-                    </label>
-                    <input
-                      id="lastName"
-                      type="text"
-                      placeholder="Last name"
-                      value={lastName}
-                      required
-                      aria-invalid={!!errors.lastName}
-                      aria-describedby={
-                        errors.lastName ? "lastName-error" : undefined
-                      }
-                      onChange={(e) => {
-                        setLastName(e.target.value);
-                        setErrors((prev) => ({
-                          ...prev,
-                          lastName: undefined,
-                        }));
-                      }}
-                      className={inputClass}
-                    />
-                    {errors.lastName && (
-                      <p
-                        id="lastName-error"
-                        className="mt-2 text-sm font-medium text-red-600"
-                      >
-                        {errors.lastName}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="mt-8">
-                <p className="font-black md:text-2xl">Email</p>
-                <div className="mt-4 flex flex-row gap-5">
-                  <div className="w-full">
-                    <label htmlFor="email" className="sr-only">
-                      Email
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      placeholder="Email address"
-                      value={email}
-                      required
-                      aria-invalid={!!errors.email}
-                      aria-describedby={
-                        errors.email ? "email-error" : undefined
-                      }
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setErrors((prev) => ({
-                          ...prev,
-                          email: undefined,
-                        }));
-                      }}
-                      className={inputClass}
-                    />
-                    {errors.email && (
-                      <p
-                        id="email-error"
-                        className="mt-2 text-sm font-medium text-red-600"
-                      >
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="mt-8">
-                <p className="font-black md:text-2xl">Phone</p>
-                <div className="mt-4 flex flex-row gap-5">
-                  <div className="w-full">
-                    <label htmlFor="phone" className="sr-only">
-                      Phone
-                    </label>
-                    <input
-                      id="phone"
-                      type="tel"
-                      placeholder="Phone number"
-                      value={phoneNumber}
-                      required
-                      aria-invalid={!!errors.phoneNumber}
-                      aria-describedby={
-                        errors.phoneNumber ? "phone-error" : undefined
-                      }
-                      onChange={(e) => {
-                        setPhoneNumber(e.target.value);
-                        setErrors((prev) => ({
-                          ...prev,
-                          phoneNumber: undefined,
-                        }));
-                      }}
-                      className={inputClass}
-                    />
-                    {errors.phoneNumber && (
-                      <p
-                        id="phone-error"
-                        className="mt-2 text-sm font-medium text-red-600"
-                      >
-                        {errors.phoneNumber}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={buttonClass}
-                >
-                  {isSubmitting ? "Processing..." : "Next Step"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </section>
+            <div className="w-full flex-1 text-zinc-900 dark:text-white md:pt-2"></div>
+          </section> */}
+        </div>
       </main>
     </div>
   );
