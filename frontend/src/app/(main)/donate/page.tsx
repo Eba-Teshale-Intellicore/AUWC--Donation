@@ -203,15 +203,11 @@ export default function Donate() {
         {/* Donation content */}
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           <div className="mb-8">
-            <p className="text-sm font-semibold uppercase tracking-wider text-[#A56BB8]">
-              Fellowship Fund
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
               Make Your Donation
-            </h2>
+            </h1>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+            <p className="mt-2 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
               Every contribution helps us continue our mission and support our
               fellowship community.
             </p>
@@ -227,10 +223,10 @@ export default function Donate() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-zinc-900 dark:text-white">
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
                       Select Donation Amount
-                    </h3>
-                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-500 ">
                       Choose an amount or enter your own contribution.
                     </p>
                   </div>
@@ -347,9 +343,9 @@ export default function Donate() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-zinc-900 dark:text-white">
+                    <h2 className="font-semibold text-zinc-900 dark:text-white">
                       Donor Information
-                    </h3>
+                    </h2>
                     <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                       Enter your details to continue.
                     </p>
@@ -531,7 +527,7 @@ export default function Donate() {
                           phoneNumber: undefined,
                         }));
                       }}
-                      placeholder="09XXXXXXXX or +251..."
+                      placeholder="07/09XXXXXXXX"
                       autoComplete="tel"
                       className={inputClass + " pl-10"}
                     />
