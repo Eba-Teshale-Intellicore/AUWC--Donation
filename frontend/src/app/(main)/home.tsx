@@ -43,7 +43,7 @@ export default function Homes() {
             type="button"
             className={`${buttonClass} border border-[#A56BB8] bg-zinc-900 hover:bg-[#89539F]`}
           >
-            Get Tickets
+            <Link href="/event">Get Tickets</Link>
           </button>
         </div>
 
