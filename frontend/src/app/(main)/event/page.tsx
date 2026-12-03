@@ -17,7 +17,7 @@ export default function Event() {
             className="object-cover object-center"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-r from-[#241024]/80 via-[#521842]/55 to-[#241024]/70" />
+          {/* <div className="absolute inset-0 bg-gradient-to-r from-[#241024]/80 via-[#521842]/55 to-[#241024]/70" /> */}
 
           <motion.div
             initial={{ opacity: 0, y: 25 }}
