@@ -194,39 +194,48 @@ export default function Donate() {
 
         <section className="mx-auto mt-4 flex max-w-7xl flex-col gap-8 px-6 py-10 md:flex-row md:px-10">
           {/* Left Column: Amount Selection */}
-          <div className="w-full flex-1 text-zinc-900 dark:text-white">
-            <div>
-              <h2 className="text-2xl font-black md:text-3xl">
+          {/* <div className="w-full flex-1 text-zinc-900 dark:text-white"> */}
+          <div className="space-y-8">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
                 Support Our Fellow Mission
-              </h2>
-              <p className="mt-4 max-w-xl text-left text-gray-500">
+              </h1>
+
+              <p className="mt-2 text-sm max-w-xl text-left text-zinc-500 dark:text-zinc-400">
                 Give your offering or special donation online and help us
                 continue serving our Fellow community.
               </p>
             </div>
+            <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="mt-8">
+                <div>
+                  <h2 className="font-semibold text-zinc-900 dark:text-white">
+                    Select an Amount to Donate
+                  </h2>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    donation record(s) found
+                  </p>
+                </div>
 
-            <div className="mt-8">
-              <p className="font-black md:text-2xl">
-                Select an Amount to Donate
-              </p>
-              <div className="my-5 flex flex-wrap items-center gap-5">
-                {amounts.map((amount) => (
-                  <button
-                    key={amount}
-                    type="button"
-                    onClick={() => handlePresentAmount(amount)}
-                    aria-pressed={selectedAmount === amount}
-                    className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
-                      selectedAmount === amount
-                        ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
-                        : "border-[#E5D5EC] bg-white text-[#521842] hover:border-[#A56BB8] hover:bg-[#F8F3FA] dark:bg-zinc-950 dark:text-[#C8A2D8]"
-                    }`}
-                  >
-                    {amount.toLocaleString()} Birr
-                  </button>
-                ))}
+                <div className="my-5 flex flex-wrap items-center gap-5">
+                  {amounts.map((amount) => (
+                    <button
+                      key={amount}
+                      type="button"
+                      onClick={() => handlePresentAmount(amount)}
+                      aria-pressed={selectedAmount === amount}
+                      className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
+                        selectedAmount === amount
+                          ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
+                          : "border-[#E5D5EC] bg-white text-[#521842] hover:border-[#A56BB8] hover:bg-[#F8F3FA] dark:bg-zinc-950 dark:text-[#C8A2D8]"
+                      }`}
+                    >
+                      {amount.toLocaleString()} Birr
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            </section>
 
             <div className="mt-8 max-w-md">
               <label htmlFor="customAmount" className="font-black md:text-2xl">
