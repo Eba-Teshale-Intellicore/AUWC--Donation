@@ -167,101 +167,120 @@ export default function Donate() {
   const buttonClass =
     "mt-8 group flex w-full items-center justify-center gap-2 rounded-xl bg-[#A56BB8] px-6 py-4 text-sm font-bold text-white shadow-[0_4px_20px_rgba(165,107,184,0.16)] transition-all duration-200 ease-out hover:bg-[#89539F] hover:shadow-[0_6px_24px_rgba(165,107,184,0.28)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A2D8] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#0B0B0C] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none";
   //
-  return (
-    <div className="flex min-h-screen w-full flex-col bg-zinc-100 dark:bg-black">
-      <main className="w-full">
-        <section className="relative w-full">
-          <div className="group relative h-[450px] w-full overflow-hidden bg-zinc-900">
-            <Image
-              src="/doantep.jpg"
-              alt="Donation campaign"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
-            />
-            {/* Soft purple overlay */}
 
-            <div className="pointer-events-none absolute inset-0 bg-[#521842]/40 transition-colors duration-500 group-hover:bg-[#521842]/50" />
-          </div>
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-black dark:text-white">
+      <main>
+        {/* Hero */}
+        <section className="relative h-[280px] overflow-hidden bg-zinc-900 sm:h-[320px] lg:h-[360px]">
+          <Image
+            src="/doantep.jpg"
+            alt="Community members supporting a shared mission"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-r from-[#241024]/80 via-[#521842]/55 to-[#241024]/70" />
 
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center text-white"
+            transition={{ duration: 0.7 }}
+            className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center text-white"
           >
-            <h1 className="text-4xl font-black md:text-6xl">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
               Make a Difference Today
             </h1>
 
-            <p className="mt-4 max-w-xl text-lg">
+            <p className="mt-4 max-w-2xl text-sm text-white/90 sm:text-base lg:text-lg">
               Together, we can support our community and create a better future.
             </p>
           </motion.div>
         </section>
-        <div className="space-y-8 mx-auto mt-4 flex  flex-col gap-8 px-6 py-10 lg:flex-row lg:px-10">
-          {/* max-w-7xl */}
-          <div className="w-full flex-1 text-zinc-900 dark:text-white">
-            <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="min-w-0">
-                <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
-                  Support Our Fellow Mission
-                </h1>
 
-                <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                  Give your offering or special donation online and help us
-                  continue serving our Fellow community.
-                </p>
-              </div>
-            </section>
-            <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="border-b border-zinc-200 p-4 sm:p-5 dark:border-zinc-800">
-                <div>
-                  <h2 className="font-semibold text-zinc-900 dark:text-white">
-                    Select an Amount to Donate
-                  </h2>
+        {/* Donation content */}
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+          <div className="mb-8">
+            <p className="text-sm font-semibold uppercase tracking-wider text-[#A56BB8]">
+              Fellowship Fund
+            </p>
 
-                  <p className="mt-1 text-sm text-zinc-500">
-                    Choose the amount you would like to contribute.
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-4 border-b border-zinc-200 p-4 sm:p-5 dark:border-zinc-800">
-                <div className="my-5 flex flex-wrap items-center gap-5">
-                  {amounts.map((amount) => (
-                    <button
-                      key={amount}
-                      type="button"
-                      onClick={() => handlePresentAmount(amount)}
-                      aria-pressed={selectedAmount === amount}
-                      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] px-4 py-3 text-sm font-bold text-zinc-900 transition-all duration-200 hover:bg-[#89539F]
-                        dark:text-white ${
-                          selectedAmount === amount
-                            ? "bg-[#A56BB8] shadow-md shadow-purple-900/15"
-                            : "dark:bg-zinc-950"
-                        }`}
-                    >
-                      {amount.toLocaleString()} Birr
-                    </button>
-                  ))}
-                </div>
-                <div className="border-b border-zinc-200 p-4 sm:p-5 dark:border-zinc-800">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Make Your Donation
+            </h2>
+
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+              Every contribution helps us continue our mission and support our
+              fellowship community.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
+            {/* Amount selection */}
+            <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="border-b border-zinc-200 p-5 sm:p-6 dark:border-zinc-800">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A56BB8]/10 text-[#A56BB8]">
+                    <HandCoins size={23} />
+                  </div>
+
                   <div>
-                    <h2 className="font-semibold text-zinc-900 dark:text-white">
-                      Enter Custom Amount
-                    </h2>
+                    <h3 className="font-bold text-zinc-900 dark:text-white">
+                      Select Donation Amount
+                    </h3>
                     <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                      Enter the amount you would like to contribute.
+                      Choose an amount or enter your own contribution.
                     </p>
                   </div>
+                </div>
+              </div>
+
+              <div className="space-y-7 p-5 sm:p-6">
+                {/* Preset amounts */}
+                <div>
+                  <label className="mb-3 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+                    Choose an amount
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {amounts.map((amount) => {
+                      const isSelected = selectedAmount === amount;
+
+                      return (
+                        <button
+                          key={amount}
+                          type="button"
+                          onClick={() => handlePresentAmount(amount)}
+                          aria-pressed={isSelected}
+                          className={`rounded-xl border px-3 py-3 text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A56BB8] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 ${
+                            isSelected
+                              ? "border-[#A56BB8] bg-[#A56BB8] text-white shadow-md shadow-purple-900/15"
+                              : "border-zinc-200 bg-white text-zinc-700 hover:border-[#A56BB8] hover:bg-[#A56BB8]/5 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-[#A56BB8]/10"
+                          }`}
+                        >
+                          {amount.toLocaleString("en-ET")} Birr
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Custom amount */}
+                <div>
                   <label
                     htmlFor="customAmount"
-                    className="mb-2 block text-sm font-medium"
+                    className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-200"
                   >
-                    Custom donation amount (ETB)
+                    Enter Custom Amount
                   </label>
-                  <div className="relative flex-1">
+
+                  <p className="mb-3 text-sm text-zinc-500 dark:text-zinc-400">
+                    You can enter any amount up to 500,000 ETB.
+                  </p>
+
+                  <div className="relative">
                     <HandCoins
                       size={18}
                       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
@@ -278,332 +297,285 @@ export default function Donate() {
                       value={customAmount}
                       onChange={(e) => handleCustomAmount(e.target.value)}
                       placeholder="Enter amount in Birr"
+                      aria-invalid={!!errors.amount}
+                      aria-describedby={
+                        errors.amount ? "amount-error" : undefined
+                      }
                       className={inputClass + " pl-10"}
                     />
-                    {errors.amount && (
-                      <p className="mt-2 text-sm font-medium text-red-600">
-                        {errors.amount}
-                      </p>
-                    )}
-                  </div>
-                  <div className="mt-8">
-                    <p className="text-lg text-gray-500 dark:text-gray-400">
-                      Your donation amount:
-                    </p>
-                    <p className="mt-2 text-3xl font-black text-amber-600 dark:text-amber-500">
-                      {finalAmount && finalAmount > 0
-                        ? `${finalAmount.toLocaleString()} Birr`
-                        : "Select an amount"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-          <div className="w-full flex-1 text-zinc-900 dark:text-white">
-            <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="min-w-0">
-                <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
-                  Donor Information
-                </h1>
-
-                <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                  Enter your information to continue with your donation.
-                </p>
-              </div>
-            </section>
-            <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <div>
-                <form
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="max-w-lg space-y-5 p-5 sm:p-6"
-                >
-                  <div>
-                    <h2 className="font-semibold text-zinc-900 dark:text-white">
-                      Your Name
-                    </h2>
-                    <div className=" flex flex-row gap-3">
-                      <div className="w-full">
-                        <label htmlFor="firstName" className="sr-only">
-                          First Name
-                        </label>
-                        <div className="relative flex-1">
-                          <User
-                            size={18}
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-                          />
-                          <input
-                            type="text"
-                            id="firstName"
-                            name="firstName"
-                            value={firstName}
-                            required
-                            aria-invalid={!!errors.firstName}
-                            aria-describedby={
-                              errors.firstName ? "firstName-error" : undefined
-                            }
-                            onChange={(e) => {
-                              setFirstName(e.target.value);
-                              setErrors((prev) => ({
-                                ...prev,
-                                firstName: undefined,
-                              }));
-                            }}
-                            placeholder="your first name... "
-                            aria-label="First name"
-                            autoComplete="given-name"
-                            className={inputClass + " pl-10"}
-                          />{" "}
-                        </div>
-                        {errors.firstName && (
-                          <p
-                            id="firstName-error"
-                            className="mt-2 text-sm font-medium text-red-600"
-                          >
-                            {errors.firstName}
-                          </p>
-                        )}
-                      </div>
-                      <div className="w-full">
-                        <label htmlFor="lastName" className="sr-only">
-                          Last Name
-                        </label>
-                        <div className="relative flex-1">
-                          <UserRound
-                            size={18}
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-                          />
-                          <input
-                            type="text"
-                            id="lastName"
-                            name="lastName"
-                            value={lastName}
-                            required
-                            aria-invalid={!!errors.lastName}
-                            aria-describedby={
-                              errors.lastName ? "lastName-error" : undefined
-                            }
-                            onChange={(e) => {
-                              setLastName(e.target.value);
-                              setErrors((prev) => ({
-                                ...prev,
-                                lastName: undefined,
-                              }));
-                            }}
-                            placeholder="your last name... "
-                            aria-label="Last name"
-                            autoComplete="family-name"
-                            className={inputClass + " pl-10"}
-                          />
-                        </div>
-
-                        {errors.lastName && (
-                          <p
-                            id="lastName-error"
-                            className="mt-2 text-sm font-medium text-red-600"
-                          >
-                            {errors.lastName}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <h2 className="font-semibold text-zinc-900 dark:text-white">
-                      Email
-                    </h2>
-                    <div className=" flex flex-row gap-3">
-                      <div className="w-full">
-                        <label htmlFor="email" className="sr-only">
-                          Email
-                        </label>
-                        <div className="relative flex-1">
-                          <Mail
-                            size={18}
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-                          />
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value={email}
-                            required
-                            aria-invalid={!!errors.email}
-                            aria-describedby={
-                              errors.email ? "email-error" : undefined
-                            }
-                            onChange={(e) => {
-                              setEmail(e.target.value);
-                              setErrors((prev) => ({
-                                ...prev,
-                                email: undefined,
-                              }));
-                            }}
-                            placeholder="Email address"
-                            aria-label="Email address"
-                            autoComplete="email"
-                            className={inputClass + " pl-10"}
-                          />
-                        </div>
-
-                        {errors.email && (
-                          <p
-                            id="email-error"
-                            className="mt-2 text-sm font-medium text-red-600"
-                          >
-                            {errors.email}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <h2 className="font-semibold text-zinc-900 dark:text-white">
-                      Phone
-                    </h2>
-                    <div className=" flex flex-row gap-3">
-                      <div className="w-full">
-                        <label htmlFor="phone" className="sr-only">
-                          Phone
-                        </label>
-                        <div className="relative flex-1">
-                          <Phone
-                            size={18}
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-                          />
-
-                          <input
-                            type="tel"
-                            id="phone"
-                            name="phoneNumber"
-                            value={phoneNumber}
-                            required
-                            aria-invalid={!!errors.phoneNumber}
-                            aria-describedby={
-                              errors.phoneNumber ? "phone-error" : undefined
-                            }
-                            onChange={(e) => {
-                              setPhoneNumber(e.target.value);
-                              setErrors((prev) => ({
-                                ...prev,
-                                phoneNumber: undefined,
-                              }));
-                            }}
-                            placeholder="Phone number"
-                            autoComplete="tel"
-                            className={inputClass + " pl-10"}
-                          />
-                          {errors.phoneNumber && (
-                            <p
-                              id="phone-error"
-                              className="mt-2 text-sm font-medium text-red-600"
-                            >
-                              {errors.phoneNumber}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
                   </div>
 
-                  <div>
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className={buttonClass}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          {" "}
-                          <Loader2 className="h-5 w-5 animate-spin" />
-                          <span>Processing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Continue to Payment</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </section>
-          </div>
-          {/* <section className="mx-auto mt-4 flex max-w-7xl flex-col gap-8 px-6 py-10 md:flex-row md:px-10">
-
-            <div className="space-y-8">
-              <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="mt-8">
-                  <div>
-                    <h2 className="font-semibold text-zinc-900 dark:text-white">
-                      Select an Amount to Donate
-                    </h2>
-                    <p className="mt-1 text-sm text-zinc-500">
-                      donation record(s) found
-                    </p>
-                  </div>
-
-                  <div className="my-5 flex flex-wrap items-center gap-5">
-                    {amounts.map((amount) => (
-                      <button
-                        key={amount}
-                        type="button"
-                        onClick={() => handlePresentAmount(amount)}
-                        aria-pressed={selectedAmount === amount}
-                        className={`rounded-xl border px-6 py-3 font-semibold transition-all duration-200 ${
-                          selectedAmount === amount
-                            ? "border-[#521842] bg-[#521842] text-white shadow-md shadow-purple-900/15"
-                            : "border-[#E5D5EC] bg-white text-[#521842] hover:border-[#A56BB8] hover:bg-[#F8F3FA] dark:bg-zinc-950 dark:text-[#C8A2D8]"
-                        }`}
-                      >
-                        {amount.toLocaleString()} Birr
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </section>
-
-              <div className="mt-8 max-w-md">
-                <label
-                  htmlFor="customAmount"
-                  className="font-black md:text-2xl"
-                >
-                  Enter Custom Amount
-                </label>
-                <div className="mt-4">
-                  <input
-                    id="customAmount"
-                    type="number"
-                    min="1"
-                    step="0.01"
-                    placeholder="Enter amount in Birr"
-                    value={customAmount}
-                    onChange={(e) => handleCustomAmount(e.target.value)}
-                    className={inputClass}
-                  />
                   {errors.amount && (
-                    <p className="mt-2 text-sm font-medium text-red-600">
+                    <p
+                      id="amount-error"
+                      className="mt-2 text-sm font-medium text-red-600"
+                    >
                       {errors.amount}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-8">
-                  <p className="text-lg text-gray-500 dark:text-gray-400">
-                    Your donation amount:
+                {/* Selected amount display */}
+                <div className="rounded-xl border border-[#A56BB8]/20 bg-[#A56BB8]/5 p-5 dark:bg-[#A56BB8]/10">
+                  <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    Your donation amount
                   </p>
-                  <p className="mt-2 text-3xl font-black text-amber-600 dark:text-amber-500">
-                    {finalAmount && finalAmount > 0
-                      ? `${finalAmount.toLocaleString()} Birr`
-                      : "Select an amount"}
-                  </p>
+
+                  <div className="mt-2 flex items-end justify-between gap-3">
+                    <p className="text-3xl font-extrabold text-[#A56BB8]">
+                      {finalAmount !== null &&
+                      Number.isFinite(finalAmount) &&
+                      finalAmount > 0
+                        ? `${finalAmount.toLocaleString("en-ET")} Birr`
+                        : "Select an amount"}
+                    </p>
+
+                    <span className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                      ETB
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div className="w-full flex-1 text-zinc-900 dark:text-white md:pt-2"></div>
-          </section> */}
+            {/* Donor information */}
+            <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="border-b border-zinc-200 p-5 sm:p-6 dark:border-zinc-800">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A56BB8]/10 text-[#A56BB8]">
+                    <UserRound size={22} />
+                  </div>
+
+                  <div>
+                    <h3 className="font-bold text-zinc-900 dark:text-white">
+                      Donor Information
+                    </h3>
+                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                      Enter your details to continue.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="space-y-5 p-5 sm:p-6"
+              >
+                {/* First and last name */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+                    Full Name
+                  </label>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <div className="relative">
+                        <User
+                          size={18}
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                        />
+
+                        <input
+                          type="text"
+                          id="firstName"
+                          name="firstName"
+                          value={firstName}
+                          required
+                          aria-invalid={!!errors.firstName}
+                          aria-describedby={
+                            errors.firstName ? "firstName-error" : undefined
+                          }
+                          onChange={(e) => {
+                            setFirstName(e.target.value);
+                            setErrors((prev) => ({
+                              ...prev,
+                              firstName: undefined,
+                            }));
+                          }}
+                          placeholder="First name"
+                          autoComplete="given-name"
+                          className={inputClass + " pl-10"}
+                        />
+                      </div>
+
+                      {errors.firstName && (
+                        <p
+                          id="firstName-error"
+                          className="mt-2 text-sm font-medium text-red-600"
+                        >
+                          {errors.firstName}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <div className="relative">
+                        <UserRound
+                          size={18}
+                          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                        />
+
+                        <input
+                          type="text"
+                          id="lastName"
+                          name="lastName"
+                          value={lastName}
+                          required
+                          aria-invalid={!!errors.lastName}
+                          aria-describedby={
+                            errors.lastName ? "lastName-error" : undefined
+                          }
+                          onChange={(e) => {
+                            setLastName(e.target.value);
+                            setErrors((prev) => ({
+                              ...prev,
+                              lastName: undefined,
+                            }));
+                          }}
+                          placeholder="Last name"
+                          autoComplete="family-name"
+                          className={inputClass + " pl-10"}
+                        />
+                      </div>
+
+                      {errors.lastName && (
+                        <p
+                          id="lastName-error"
+                          className="mt-2 text-sm font-medium text-red-600"
+                        >
+                          {errors.lastName}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-200"
+                  >
+                    Email Address
+                  </label>
+
+                  <div className="relative">
+                    <Mail
+                      size={18}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                    />
+
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={email}
+                      required
+                      aria-invalid={!!errors.email}
+                      aria-describedby={
+                        errors.email ? "email-error" : undefined
+                      }
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setErrors((prev) => ({
+                          ...prev,
+                          email: undefined,
+                        }));
+                      }}
+                      placeholder="Enter your email address"
+                      autoComplete="email"
+                      className={inputClass + " pl-10"}
+                    />
+                  </div>
+
+                  {errors.email && (
+                    <p
+                      id="email-error"
+                      className="mt-2 text-sm font-medium text-red-600"
+                    >
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                {/* Phone */}
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-200"
+                  >
+                    Phone Number
+                  </label>
+
+                  <div className="relative">
+                    <Phone
+                      size={18}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                    />
+
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phoneNumber"
+                      value={phoneNumber}
+                      required
+                      aria-invalid={!!errors.phoneNumber}
+                      aria-describedby={
+                        errors.phoneNumber ? "phone-error" : undefined
+                      }
+                      onChange={(e) => {
+                        setPhoneNumber(e.target.value);
+                        setErrors((prev) => ({
+                          ...prev,
+                          phoneNumber: undefined,
+                        }));
+                      }}
+                      placeholder="09XXXXXXXX or +251..."
+                      autoComplete="tel"
+                      className={inputClass + " pl-10"}
+                    />
+                  </div>
+
+                  {errors.phoneNumber && (
+                    <p
+                      id="phone-error"
+                      className="mt-2 text-sm font-medium text-red-600"
+                    >
+                      {errors.phoneNumber}
+                    </p>
+                  )}
+                </div>
+
+                {/* Submit */}
+                <div className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className={buttonClass + " mt-0 w-full"}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span>Processing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <HandCoins size={19} />
+                        <span>Continue to Payment</span>
+                      </>
+                    )}
+                  </button>
+
+                  <p className="mt-4 text-center text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                    Your donation information will be submitted securely.
+                    Payment confirmation will be based on verified payment
+                    status.
+                  </p>
+                </div>
+              </form>
+            </section>
+          </div>
         </div>
       </main>
     </div>
