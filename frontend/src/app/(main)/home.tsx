@@ -43,7 +43,7 @@ export default function Homes() {
             type="button"
             className={
               buttonClass +
-              "border border-[#A56BB8] transition hover:bg-[#A56BB8] "
+              "border border-[#A56BB8] bg-zinc-900 hover:bg-[#89539F] "
             }
           >
             Get Tickets
