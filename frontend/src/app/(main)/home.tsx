@@ -34,7 +34,7 @@ export default function Homes() {
             celebrate special moments, and create lasting impact.
           </p>
         </motion.div>
-        <div className="my-5 grid w-full max-w-md grid-cols-2 gap-4 pb-10 md:pb-1">
+        <div className="my-5 grid w-full max-w-md grid-cols-2 gap-12.5 pb-10 md:pb-1">
           <Link href="/donate" className={buttonClass}>
             Donate Now
           </Link>
