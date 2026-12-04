@@ -117,7 +117,7 @@ def process_payment_verification(donation):
 # ==========================================
 
 class DonationCreateView(APIView):
-
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -186,7 +186,7 @@ class DonationCreateView(APIView):
 # ==========================================
 
 class DonationVerifyView(APIView):
-
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -270,7 +270,7 @@ class DonationVerifyView(APIView):
 # ==========================================
 
 class ChapaCallbackView(APIView):
-
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request):
