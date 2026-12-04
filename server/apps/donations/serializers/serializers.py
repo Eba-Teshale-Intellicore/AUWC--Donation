@@ -46,6 +46,10 @@ class DonationSerializer(serializers.ModelSerializer):
             "amount",
             "currency",
             "status",
+            "receipt_url",
+            "payment_method",
+            "chapa_charge",
+            "paid_at",
             "created_at",
         ]
 
@@ -53,6 +57,10 @@ class DonationSerializer(serializers.ModelSerializer):
             "id",
             "reference",
             "status",
+            "receipt_url",
+            "payment_method",
+            "chapa_charge",
+            "paid_at",
             "created_at",
         ]
 

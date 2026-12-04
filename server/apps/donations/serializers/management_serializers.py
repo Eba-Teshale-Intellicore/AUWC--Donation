@@ -33,6 +33,10 @@ class DonationManagementListSerializer(serializers.ModelSerializer):
             "amount",
             "currency",
             "status",
+            "receipt_url",
+            "payment_method",
+            "chapa_charge",
+            "paid_at",
             "created_at",
             "updated_at",
         ]
@@ -43,11 +47,9 @@ class DonationManagementListSerializer(serializers.ModelSerializer):
 class DonationManagementDetailSerializer(
     DonationManagementListSerializer
 ):
-
     class Meta(DonationManagementListSerializer.Meta):
-
-        fields = DonationManagementListSerializer.Meta.fields + [
-            "chapa_tx_ref",
-        ]
-
+        fields = (
+            DonationManagementListSerializer.Meta.fields
+            + ["chapa_tx_ref", "checkout_url"]
+        )
         read_only_fields = fields

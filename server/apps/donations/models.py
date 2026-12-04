@@ -6,69 +6,98 @@ from django.db.models import Q
 
 class Donation(models.Model):
 
-  class Status(models.TextChoices):
-    PENDING = "PENDING", "Pending"
-    PAID = "PAID", "Paid"
-    FAILED = "FAILED", "Failed"
-    CANCELLED = "CANCELLED", "Cancelled"
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        PAID = "PAID", "Paid"
+        FAILED = "FAILED", "Failed"
+        CANCELLED = "CANCELLED", "Cancelled"
 
-  id = models.UUIDField(
-    primary_key=True,
-    default=uuid.uuid4,
-    editable=False
-  )
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
 
-  reference = models.UUIDField(
-    default=uuid.uuid4,
-    unique=True,
-    editable=False,
-  )
+    reference = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+    )
 
-  first_name = models.CharField(max_length=100)
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phone_number = models.CharField(max_length=16)
 
-  last_name = models.CharField(
-    max_length=100
-  )
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+    )
 
-  email = models.EmailField()
+    currency = models.CharField(
+        max_length=3,
+        default="ETB",
+    )
 
-  phone_number = models.CharField(max_length=16)
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
 
-  amount = models.DecimalField(
-    max_digits=12,
-    decimal_places=2,
-  )
+    chapa_tx_ref = models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True,
+    )
 
-  currency = models.CharField(
-    max_length=3,
-    default="ETB",                
-  )
+    # Payment receipt information
+    receipt_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="",
+    )
 
-  status = models.CharField(
-    max_length=10,
-    choices=Status.choices,
-    default=Status.PENDING,
-  )
-  chapa_tx_ref = models.CharField(
-    max_length=100,
-    unique=True,
-    null=True,
-    blank=True,
-  )
-  created_at = models.DateTimeField(auto_now_add=True)
-  updated_at = models.DateTimeField(auto_now=True)
+    payment_method = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+    )
 
-  class Meta:
-    db_table = "donations"
-    ordering = ["-created_at"]
-    verbose_name = "Donation"
-    verbose_name_plural = "Donations"
-    constraints = [
-    models.CheckConstraint(
-        condition=Q(amount__gt=0),
-        name="donation_amount_must_be_positive",
-    ),
-]
+    chapa_charge = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
 
-  def __str__(self):
-    return f"{self.reference} - {self.amount} {self.currency}"
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+    
+    checkout_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "donations"
+        ordering = ["-created_at"]
+        verbose_name = "Donation"
+        verbose_name_plural = "Donations"
+
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(amount__gt=0),
+                name="donation_amount_must_be_positive",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.reference} - {self.amount} {self.currency}"

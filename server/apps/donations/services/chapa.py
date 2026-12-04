@@ -103,12 +103,10 @@ def initialize_payment(donation: Donation) -> dict:
             result.get("message", "Payment initialization failed.")
         )
 
-    checkout_url = result.get("data", {}).get("checkout_url")
+    checkout_url = (result.get("data") or {}).get("checkout_url")
 
     if not checkout_url:
-        raise ChapaError(
-            "Chapa did not return a checkout URL."
-        )
+        raise ChapaError("Chapa did not return a checkout URL.")
 
     return result
 

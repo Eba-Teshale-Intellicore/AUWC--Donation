@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.utils import timezone
 
 from ..models import Donation
 from ..serializers.serializers import DonationSerializer
@@ -23,76 +24,84 @@ from ..services.chapa import (
 
 def process_payment_verification(donation):
     """
-    Verify a donation directly with Chapa.
-
-    Validate:
-    - Transaction reference
-    - Payment status
-    - Amount
-    - Currency
-
-    Only verified payments can become PAID.
+    Verify payment with Chapa and persist all
+    verified transaction information.
     """
 
     result = verify_payment(str(donation.reference))
-
     payment_data = result.get("data") or {}
 
-    # Verify merchant transaction reference.
+    # 1. Verify merchant reference.
     if payment_data.get("tx_ref") != str(donation.reference):
-        raise ChapaError(
-            "Transaction reference does not match."
-        )
+        raise ChapaError("Transaction reference does not match.")
 
-    # Verify payment amount.
+    # 2. Verify amount.
     try:
-        verified_amount = Decimal(
-            str(payment_data.get("amount"))
-        )
-    except (InvalidOperation, TypeError):
-        raise ChapaError(
-            "Invalid payment amount returned by Chapa."
-        )
+        verified_amount = Decimal(str(payment_data.get("amount")))
+    except (InvalidOperation, TypeError, ValueError):
+        raise ChapaError("Invalid payment amount returned by Chapa.")
 
     if verified_amount != donation.amount:
-        raise ChapaError(
-            "Payment amount does not match the donation."
-        )
+        raise ChapaError("Payment amount does not match.")
 
-    # Verify currency.
+    # 3. Verify currency.
     if payment_data.get("currency") != donation.currency:
-        raise ChapaError(
-            "Payment currency does not match."
-        )
+        raise ChapaError("Payment currency does not match.")
 
-    # Get the actual transaction status.
+    # 4. Read verified payment status.
     payment_status = str(
         payment_data.get("status", "")
     ).lower()
 
-    # Update donation status only according to
-    # Chapa's verified response.
     if payment_status == "success":
 
-        if donation.status != Donation.Status.PAID:
-            donation.status = Donation.Status.PAID
+        chapa_reference = payment_data.get("reference")
 
-            donation.chapa_tx_ref = payment_data.get(
-                "reference"
-            )
+        if not chapa_reference:
+            raise ChapaError("Chapa reference is missing.")
 
-            donation.save(
-                update_fields=[
-                    "status",
-                    "chapa_tx_ref",
-                    "updated_at",
-                ]
+        # Official Chapa receipt URL format.
+        receipt_url = (
+            f"https://chapa.link/payment-receipt/{chapa_reference}"
+        )
+
+        # Read charge safely.
+        charge = payment_data.get("charge")
+
+        try:
+            verified_charge = (
+                Decimal(str(charge)) if charge is not None else None
             )
+        except (InvalidOperation, TypeError, ValueError):
+            raise ChapaError("Invalid Chapa charge.")
+
+        # Update every successful verification.
+        donation.status = Donation.Status.PAID
+        donation.chapa_tx_ref = chapa_reference
+        donation.receipt_url = receipt_url
+        donation.payment_method = payment_data.get("method") or ""
+        donation.chapa_charge = verified_charge
+
+        if not donation.paid_at:
+            donation.paid_at = timezone.now()
+
+        donation.save(
+            update_fields=[
+                "status",
+                "chapa_tx_ref",
+                "receipt_url",
+                "payment_method",
+                "chapa_charge",
+                "paid_at",
+                "updated_at",
+            ]
+        )
 
     elif payment_status == "failed":
 
         if donation.status != Donation.Status.PAID:
             donation.status = Donation.Status.FAILED
+
             donation.save(
                 update_fields=[
                     "status",
@@ -128,9 +137,12 @@ class DonationCreateView(APIView):
                 donation
             )
 
-            checkout_url = chapa_response[
-                "data"
-            ]["checkout_url"]
+            checkout_url = chapa_response["data"]["checkout_url"]
+
+            donation.checkout_url = checkout_url
+            donation.save(
+                update_fields=["checkout_url", "updated_at"]
+            )
 
             return Response(
                 {
@@ -196,13 +208,21 @@ class DonationVerifyView(APIView):
         )
 
         # Avoid unnecessary repeated verification.
-        if donation.status == Donation.Status.PAID:
+        if (donation.status == Donation.Status.PAID and donation.receipt_url):
             return Response(
                 {
                     "success": True,
                     "message": "Donation already verified.",
                     "status": donation.status,
                     "reference": str(donation.reference),
+                    "receipt_url": donation.receipt_url,
+                    "payment_method": donation.payment_method,
+                    "chapa_charge": (
+                        str(donation.chapa_charge)
+                        if donation.chapa_charge is not None
+                        else None
+                    ),
+                    "paid_at": donation.paid_at,
                 },
                 status=status.HTTP_200_OK,
             )
@@ -222,6 +242,14 @@ class DonationVerifyView(APIView):
                     "status": donation.status,
                     "amount": str(donation.amount),
                     "currency": donation.currency,
+                    "receipt_url": donation.receipt_url,
+                    "payment_method": donation.payment_method,
+                    "chapa_charge": (
+                        str(donation.chapa_charge)
+                        if donation.chapa_charge is not None
+                        else None
+                    ),
+                    "paid_at": donation.paid_at,
                 },
                 status=status.HTTP_200_OK,
             )

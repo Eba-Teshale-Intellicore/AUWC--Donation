@@ -92,6 +92,7 @@ LOCAL_APPS = [
     "apps.donations.apps.DonationsConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.staff.apps.StaffConfig",
+    "apps.event.apps.EventConfig",
 ]
 
 INSTALLED_APPS = (
