@@ -64,7 +64,7 @@ def initialize_payment(donation: Donation) -> dict:
         "callback_url": settings.CHAPA_CALLBACK_URL,
         "return_url": settings.CHAPA_RETURN_URL,
         "customization": {
-            "title": "Fellowship Fund",
+            "title": "Donate to AUWC",
             "description": "Donation to Fellowship Fund",
         },
     }

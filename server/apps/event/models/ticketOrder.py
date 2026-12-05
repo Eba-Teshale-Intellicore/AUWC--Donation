@@ -1,10 +1,6 @@
 import uuid
 from django.db import models
 from django.db.models import Q
-from .event import Event
-from .ticketPackage import TicketPackage
-
-
 
 class TicketOrder(models.Model):
 
@@ -28,13 +24,13 @@ class TicketOrder(models.Model):
     )
 
     event = models.ForeignKey(
-        Event,
+        "event.Event",
         on_delete=models.PROTECT,
         related_name="ticket_orders",
     )
 
     package = models.ForeignKey(
-        TicketPackage,
+        "event.TicketPackage",
         on_delete=models.PROTECT,
         related_name="orders",
     )

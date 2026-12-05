@@ -38,4 +38,8 @@ urlpatterns = [
         "api/v1/staff/",
         include("apps.staff.urls"),
     ),
+    path(
+        "api/v1/event/",
+        include("apps.event.urls"),
+    ),
 ]

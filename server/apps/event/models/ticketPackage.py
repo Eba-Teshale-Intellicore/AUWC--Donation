@@ -1,8 +1,9 @@
 import uuid
 from django.db import models
 from django.db.models import Q
+from django.core.exceptions import ValidationError
 
-from ..models import Event
+from .event import Event
 
 
 class TicketPackage(models.Model):

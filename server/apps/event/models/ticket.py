@@ -27,7 +27,7 @@ class Ticket(models.Model):
     )
 
     event = models.ForeignKey(
-        "events.Event",
+        "event.Event",
         on_delete=models.PROTECT,
         related_name="tickets",
     )
@@ -35,7 +35,7 @@ class Ticket(models.Model):
     ticket_number = models.PositiveIntegerField()
 
     order = models.ForeignKey(
-        "events.TicketOrder",
+        "event.TicketOrder",
         on_delete=models.PROTECT,
         related_name="tickets",
         null=True,
@@ -71,6 +71,24 @@ class Ticket(models.Model):
             models.CheckConstraint(
                 condition=Q(ticket_number__gt=0),
                 name="ticket_number_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(
+                        status="AVAILABLE",
+                        order__isnull=True,
+                    )
+                    | Q(
+                        status__in=[
+                            "RESERVED",
+                            "SOLD",
+                            "USED",
+                        ],
+                        order__isnull=False,
+                    )
+                    | Q(status="CANCELLED")
+                ),
+                name="ticket_order_status_consistency",
             ),
         ]
 

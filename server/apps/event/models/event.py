@@ -3,7 +3,7 @@ import uuid
 
 from django.db import models
 from django.db.models import Q
-
+from django.core.exceptions import ValidationError
 
 class Event(models.Model):
 
@@ -28,6 +28,8 @@ class Event(models.Model):
 
     location = models.CharField(
         max_length=255,
+        blank=True,
+        default="",
     )
 
     # Ticket configuration
@@ -70,7 +72,7 @@ class Event(models.Model):
     )
 
     class Meta:
-        db_table = "events"
+        db_table = "event"
         ordering = ["-created_at"]
 
         constraints = [
@@ -90,7 +92,48 @@ class Event(models.Model):
                 condition=Q(sales_end__gt=models.F("sales_start")),
                 name="event_sales_end_after_start",
             ),
+            models.CheckConstraint(
+                condition=Q(
+                    sales_end__lte=models.F("start_date")
+                ),
+                name="event_sales_end_before_start",
+            ),
+            # models.CheckConstraint(
+            #     condition=Q(sales_start__lt=models.F("start_date")),
+            #     name="event_sales_start_before_start",
+            # ),
         ]
+    def clean(self):
+        super().clean()
+
+        errors = {}
+
+        if self.start_date and self.end_date:
+            if self.end_date <= self.start_date:
+                errors["end_date"] = (
+                    "Event end date must be after start date."
+                )
+
+        if self.sales_start and self.sales_end:
+            if self.sales_end <= self.sales_start:
+                errors["sales_end"] = (
+                    "Sales end must be after sales start."
+                )
+
+        if self.sales_start and self.start_date:
+            if self.sales_start >= self.start_date:
+                errors["sales_start"] = (
+                    "Sales must start before the event."
+                )
+
+        if self.sales_end and self.start_date:
+            if self.sales_end > self.start_date:
+                errors["sales_end"] = (
+                    "Sales must end no later than the event start."
+                )
+
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return self.title

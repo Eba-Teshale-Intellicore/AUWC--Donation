@@ -25,7 +25,7 @@ let csrfToken: string | null = null;
 export async function initializeCsrf() {
   const res = await api.get("/auth/csrf/");
 
-  const token = res.data.csrfToken;
+  const token = res.data?.csrfToken;
 
   if (!token) {
     throw new Error("Django did not return a CSRF token.");
