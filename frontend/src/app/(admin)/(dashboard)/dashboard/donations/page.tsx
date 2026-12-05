@@ -18,6 +18,7 @@ import {
   WalletIcon,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
@@ -832,6 +833,7 @@ export default function DonationPage() {
                       </p>
 
                       <p className="mt-1 break-all font-mono text-xs text-zinc-700 dark:text-zinc-300">
+                        <Link href={selectedDonation.receipt_url}></Link>
                         {selectedDonation.receipt_url || "Not available"}
                       </p>
                     </div>
