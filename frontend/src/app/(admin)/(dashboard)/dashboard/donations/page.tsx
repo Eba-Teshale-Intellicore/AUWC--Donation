@@ -37,6 +37,7 @@ interface Donation {
   currency: string;
 
   status: DonationStatus;
+  receipt_url: string;
 
   created_at: string;
   updated_at: string;
@@ -823,6 +824,15 @@ export default function DonationPage() {
 
                       <p className="mt-1 break-all font-mono text-xs text-zinc-700 dark:text-zinc-300">
                         {selectedDonation.chapa_tx_ref || "Not available"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-zinc-500">
+                        Chapa Verification
+                      </p>
+
+                      <p className="mt-1 break-all font-mono text-xs text-zinc-700 dark:text-zinc-300">
+                        {selectedDonation.receipt_url || "Not available"}
                       </p>
                     </div>
 
