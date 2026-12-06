@@ -82,19 +82,19 @@ urlpatterns = [
     # ==================================================
 
     path(
-        "manage/events/",
+        "manage/",
         EventManagementListView.as_view(),
         name="management-event-list",
     ),
 
     path(
-        "manage/events/<uuid:pk>/",
+        "manage/<uuid:pk>/",
         EventManagementDetailView.as_view(),
         name="management-event-detail",
     ),
 
     path(
-        "manage/events/<uuid:event_id>/generate-inventory/",
+        "manage/<uuid:event_id>/generate-inventory/",
         EventInventoryGenerateView.as_view(),
         name="management-event-generate-inventory",
     ),

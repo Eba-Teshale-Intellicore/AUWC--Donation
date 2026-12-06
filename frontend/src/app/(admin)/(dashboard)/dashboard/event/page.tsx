@@ -2,7 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { X, Plus, CalendarDays, MapPin, Users, RefreshCw } from "lucide-react";
+import {
+  X,
+  Plus,
+  CalendarDays,
+  MapPin,
+  Users,
+  RefreshCw,
+  Eye,
+  Ticket,
+  Save,
+} from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import axios from "axios";
@@ -21,6 +31,25 @@ const EVENT_STATUSES = [
 ] as const;
 
 type EventStatus = (typeof EVENT_STATUSES)[number];
+
+function getStatusClass(status: EventStatus): string {
+  switch (status) {
+    case "PUBLISHED":
+      return "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300";
+
+    case "DRAFT":
+      return "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300";
+
+    case "COMPLETED":
+      return "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300";
+
+    case "CANCELLED":
+      return "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300";
+
+    default:
+      return "bg-zinc-100 text-zinc-600";
+  }
+}
 
 // ======================================================
 // EVENT FORM SCHEMA
@@ -86,6 +115,7 @@ const eventCreateSchema = z
         path: ["startDate"],
         message: "Please provide valid dates.",
       });
+
       return;
     }
 
@@ -126,7 +156,6 @@ const eventCreateSchema = z
 // FORM TYPES
 // ======================================================
 
-// Input values are strings because HTML inputs return strings.
 interface EventFormValues {
   title: string;
   description: string;
@@ -146,7 +175,7 @@ type EventFormField = keyof EventFormValues;
 type FormErrors = Partial<Record<EventFormField, string>>;
 
 // ======================================================
-// EVENT API TYPES
+// API TYPES
 // ======================================================
 
 interface Event {
@@ -189,6 +218,14 @@ interface PaginatedResponse<T> {
 
 type EventManagementResponse = PaginatedResponse<Event>;
 
+interface InventoryResponse {
+  success: boolean;
+  message?: string;
+  event_id?: string;
+  capacity?: number;
+  generated_tickets?: number;
+}
+
 // ======================================================
 // INITIAL FORM VALUES
 // ======================================================
@@ -208,11 +245,8 @@ const initialFormData: EventFormValues = {
 };
 
 // ======================================================
-// DATE CONVERSION
+// DATE HELPERS
 // ======================================================
-
-// datetime-local returns local time without a timezone.
-// Convert it to an ISO timestamp before sending it to Django.
 
 function toISODateTime(value: string): string {
   const date = new Date(value);
@@ -225,10 +259,16 @@ function toISODateTime(value: string): string {
 }
 
 function formatDate(value: string): string {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Invalid date";
+  }
+
   return new Intl.DateTimeFormat("en-ET", {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 // ======================================================
@@ -272,7 +312,7 @@ function getBackendFieldErrors(data: unknown): FormErrors {
 }
 
 // ======================================================
-// MAIN EVENT PAGE
+// MAIN EVENT MANAGEMENT PAGE
 // ======================================================
 
 export default function EventPage() {
@@ -294,6 +334,16 @@ export default function EventPage() {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+
+  const [isDetailLoading, setIsDetailLoading] = useState(false);
+
+  const [statusDraft, setStatusDraft] = useState<EventStatus>("DRAFT");
+
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  const [isGeneratingInventory, setIsGeneratingInventory] = useState(false);
+
   // ----------------------------------------------------
   // STYLES
   // ----------------------------------------------------
@@ -302,10 +352,10 @@ export default function EventPage() {
     "w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500";
 
   const buttonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white transition hover:border-[#89539F] hover:bg-[#89539F] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white transition hover:border-[#89539F] hover:bg-[#89539F] disabled:cursor-not-allowed disabled:opacity-60";
 
   const secondaryButtonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800";
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
   const labelClass =
     "mb-2 block text-sm font-semibold text-zinc-800 dark:text-zinc-200";
@@ -314,21 +364,35 @@ export default function EventPage() {
 
   // ----------------------------------------------------
   // LOAD EVENTS
+  // GET /api/v1/events/manage/
   // ----------------------------------------------------
 
   const loadEvents = useCallback(async () => {
     try {
       setIsRefreshing(true);
 
-      const response = await api.get<EventManagementResponse>(
-        "/events/manage/events/",
+      const response = await api.get<EventManagementResponse | Event[]>(
+        "/events/manage/",
       );
 
-      setEvents(response.data.results ?? []);
+      const payload = response.data;
+
+      // Supports both paginated and ordinary list responses.
+      const eventResults = Array.isArray(payload)
+        ? payload
+        : (payload.results ?? []);
+
+      setEvents(eventResults);
     } catch (error) {
       console.error("Load Events Error:", error);
 
-      toast.error("Unable to load events.");
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        toast.error("Please log in again.");
+      } else if (axios.isAxiosError(error) && error.response?.status === 403) {
+        toast.error("You do not have permission to view events.");
+      } else {
+        toast.error("Unable to load events.");
+      }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -365,7 +429,7 @@ export default function EventPage() {
   };
 
   // ----------------------------------------------------
-  // OPEN MODAL
+  // OPEN CREATE MODAL
   // ----------------------------------------------------
 
   const handleNewEvent = () => {
@@ -374,7 +438,7 @@ export default function EventPage() {
   };
 
   // ----------------------------------------------------
-  // CLOSE MODAL
+  // CLOSE CREATE MODAL
   // ----------------------------------------------------
 
   const handleCloseModal = () => {
@@ -386,12 +450,12 @@ export default function EventPage() {
 
   // ----------------------------------------------------
   // CREATE EVENT
+  // POST /api/v1/events/manage/
   // ----------------------------------------------------
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // Validate form data.
     const result = eventCreateSchema.safeParse(formData);
 
     if (!result.success) {
@@ -415,7 +479,6 @@ export default function EventPage() {
     setIsSubmitting(true);
 
     try {
-      // Convert local datetime values to ISO timestamps.
       const eventCreateData: EventCreateRequest = {
         title: result.data.title,
         description: result.data.description,
@@ -433,18 +496,15 @@ export default function EventPage() {
         status: result.data.status,
       };
 
-      // Initialize CSRF before the authenticated POST request.
       await initializeCsrf();
 
-      // Create event.
-      await api.post("/events/manage/events/", eventCreateData);
+      await api.post("/events/manage/", eventCreateData);
 
       toast.success("Event created successfully.");
 
       setIsModalOpen(false);
       resetForm();
 
-      // Refresh the event list.
       await loadEvents();
     } catch (error) {
       console.error("Event Create Error:", error);
@@ -498,6 +558,164 @@ export default function EventPage() {
     }
   };
 
+  // ----------------------------------------------------
+  // VIEW EVENT DETAILS
+  // GET /api/v1/events/manage/{id}/
+  // ----------------------------------------------------
+
+  const handleViewDetails = async (id: string) => {
+    setSelectedEvent(null);
+    setIsDetailLoading(true);
+
+    try {
+      const response = await api.get<Event>(`/events/manage/${id}/`);
+
+      setSelectedEvent(response.data);
+      setStatusDraft(response.data.status);
+    } catch (error) {
+      console.error("Event Detail Error:", error);
+
+      if (axios.isAxiosError(error) && error.response?.status === 403) {
+        toast.error("You do not have permission to view this event.");
+      } else {
+        toast.error("Unable to load event details.");
+      }
+    } finally {
+      setIsDetailLoading(false);
+    }
+  };
+
+  // ----------------------------------------------------
+  // UPDATE EVENT STATUS
+  // PATCH /api/v1/events/manage/{id}/
+  // ----------------------------------------------------
+
+  const handleUpdateStatus = async () => {
+    if (!selectedEvent) return;
+
+    if (statusDraft === selectedEvent.status) {
+      toast.info("No status changes to save.");
+      return;
+    }
+
+    setIsUpdatingStatus(true);
+
+    try {
+      await initializeCsrf();
+
+      const response = await api.patch<Event>(
+        `/events/manage/${selectedEvent.id}/`,
+        {
+          status: statusDraft,
+        },
+      );
+
+      setSelectedEvent(response.data);
+      setStatusDraft(response.data.status);
+
+      toast.success("Event status updated successfully.");
+
+      await loadEvents();
+    } catch (error) {
+      console.error("Update Event Status Error:", error);
+
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          toast.error("Please log in again.");
+        } else if (error.response?.status === 403) {
+          toast.error("You do not have permission to update this event.");
+        } else {
+          const data = error.response?.data as
+            | Record<string, unknown>
+            | undefined;
+
+          const message = data?.detail ?? data?.message;
+
+          toast.error(
+            message ? String(message) : "Unable to update event status.",
+          );
+        }
+      } else {
+        toast.error("Unable to update event status.");
+      }
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
+
+  // ----------------------------------------------------
+  // GENERATE TICKET INVENTORY
+  // POST /api/v1/events/manage/{id}/generate-inventory/
+  // ----------------------------------------------------
+
+  const handleGenerateInventory = async () => {
+    if (!selectedEvent) return;
+
+    if (selectedEvent.status !== "DRAFT") {
+      toast.error("Inventory can only be generated for draft events.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Generate ticket inventory for "${selectedEvent.title}"?`,
+    );
+
+    if (!confirmed) return;
+
+    setIsGeneratingInventory(true);
+
+    try {
+      await initializeCsrf();
+
+      const response = await api.post<InventoryResponse>(
+        `/events/manage/${selectedEvent.id}/generate-inventory/`,
+      );
+
+      const generated = response.data.generated_tickets;
+
+      toast.success(
+        response.data.message ??
+          (typeof generated === "number"
+            ? `${generated} tickets generated successfully.`
+            : "Ticket inventory generated successfully."),
+      );
+
+      await loadEvents();
+
+      // Reload the selected event details after inventory generation.
+      const detailResponse = await api.get<Event>(
+        `/events/manage/${selectedEvent.id}/`,
+      );
+
+      setSelectedEvent(detailResponse.data);
+      setStatusDraft(detailResponse.data.status);
+    } catch (error) {
+      console.error("Generate Inventory Error:", error);
+
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          toast.error("Please log in again.");
+        } else if (error.response?.status === 403) {
+          toast.error("You do not have permission to generate inventory.");
+        } else {
+          const data = error.response?.data as
+            | Record<string, unknown>
+            | undefined;
+
+          const message = data?.detail ?? data?.message;
+
+          toast.error(
+            message ? String(message) : "Unable to generate ticket inventory.",
+          );
+        }
+      } else {
+        toast.error("Unable to generate ticket inventory.");
+      }
+    } finally {
+      setIsGeneratingInventory(false);
+    }
+  };
+
   // ====================================================
   // UI
   // ====================================================
@@ -511,16 +729,16 @@ export default function EventPage() {
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
-            Event and Ticket Management
+            Event Management
           </h1>
 
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-            Manage events, monitor event activity, and organize ticket
-            inventory.
+            Create events, manage event information, update statuses, and
+            generate ticket inventory.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => void loadEvents()}
@@ -590,12 +808,13 @@ export default function EventPage() {
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400">
                 <tr>
-                  <th className="px-5 py-4">Event</th>
-                  <th className="px-5 py-4">Location</th>
-                  <th className="px-5 py-4">Price</th>
-                  <th className="px-5 py-4">Capacity</th>
-                  <th className="px-5 py-4">Event Date</th>
-                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4 font-semibold">Event</th>
+                  <th className="px-5 py-4 font-semibold">Location</th>
+                  <th className="px-5 py-4 font-semibold">Price</th>
+                  <th className="px-5 py-4 font-semibold">Capacity</th>
+                  <th className="px-5 py-4 font-semibold">Event Date</th>
+                  <th className="px-5 py-4 font-semibold">Status</th>
+                  <th className="px-5 py-4 text-right font-semibold">Action</th>
                 </tr>
               </thead>
 
@@ -605,7 +824,7 @@ export default function EventPage() {
                     key={event.id}
                     className="transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                   >
-                    <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-5 py-4">
                       <p className="font-semibold text-zinc-900 dark:text-white">
                         {event.title}
                       </p>
@@ -622,7 +841,7 @@ export default function EventPage() {
                       </span>
                     </td>
 
-                    <td className="px-5 py-4 font-medium text-zinc-900 dark:text-white">
+                    <td className="whitespace-nowrap px-5 py-4 font-medium text-zinc-900 dark:text-white">
                       {event.ticketPrice} {event.currency}
                     </td>
 
@@ -633,24 +852,28 @@ export default function EventPage() {
                       </span>
                     </td>
 
-                    <td className="px-5 py-4 text-zinc-600 dark:text-zinc-300">
+                    <td className="whitespace-nowrap px-5 py-4 text-zinc-600 dark:text-zinc-300">
                       {formatDate(event.startDate)}
                     </td>
 
                     <td className="px-5 py-4">
                       <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                          event.status === "PUBLISHED"
-                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                            : event.status === "CANCELLED"
-                              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-                              : event.status === "COMPLETED"
-                                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
-                                : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
-                        }`}
+                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getStatusClass(event.status)}`}
                       >
                         {event.status}
                       </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => void handleViewDetails(event.id)}
+                        aria-label={`View event ${event.title}`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      >
+                        <Eye size={15} />
+                        View
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -810,6 +1033,7 @@ export default function EventPage() {
                       }
                       placeholder="200.00"
                       required
+                      aria-invalid={!!errors.ticketPrice}
                       className={inputClass}
                     />
 
@@ -833,6 +1057,7 @@ export default function EventPage() {
                       onChange={(e) => handleChange("capacity", e.target.value)}
                       placeholder="1000"
                       required
+                      aria-invalid={!!errors.capacity}
                       className={inputClass}
                     />
 
@@ -1036,6 +1261,271 @@ export default function EventPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================
+          EVENT DETAILS MODAL
+      ================================================= */}
+
+      {(isDetailLoading || selectedEvent) && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setSelectedEvent(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="event-detail-title"
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            {/* DETAIL HEADER */}
+
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2
+                  id="event-detail-title"
+                  className="text-lg font-bold text-zinc-900 dark:text-white"
+                >
+                  Event Details
+                </h2>
+
+                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                  Event record information
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+                aria-label="Close event details"
+                className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {isDetailLoading ? (
+              <div className="py-16 text-center text-sm text-zinc-500">
+                Loading event details...
+              </div>
+            ) : selectedEvent ? (
+              <div className="mt-6 space-y-5">
+                {/* EVENT OVERVIEW */}
+
+                <div className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800/60">
+                  <p className="text-xs text-zinc-500">Event title</p>
+
+                  <h3 className="mt-2 text-2xl font-bold text-zinc-900 dark:text-white">
+                    {selectedEvent.title}
+                  </h3>
+
+                  <span
+                    className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getStatusClass(selectedEvent.status)}`}
+                  >
+                    {selectedEvent.status}
+                  </span>
+
+                  {selectedEvent.description && (
+                    <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
+                      {selectedEvent.description}
+                    </p>
+                  )}
+                </div>
+
+                {/* EVENT INFORMATION */}
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                    <p className="text-xs text-zinc-500">Ticket price</p>
+
+                    <p className="mt-2 font-bold text-zinc-900 dark:text-white">
+                      {selectedEvent.ticketPrice} {selectedEvent.currency}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                    <p className="text-xs text-zinc-500">Event capacity</p>
+
+                    <p className="mt-2 font-bold text-zinc-900 dark:text-white">
+                      {selectedEvent.capacity} tickets
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                    <p className="text-xs text-zinc-500">Location</p>
+
+                    <p className="mt-2 flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
+                      <MapPin size={15} />
+                      {selectedEvent.location || "Not specified"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                    <p className="text-xs text-zinc-500">Event start</p>
+
+                    <p className="mt-2 flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
+                      <CalendarDays size={15} />
+                      {formatDate(selectedEvent.startDate)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* EVENT SCHEDULE */}
+
+                <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                    Schedule
+                  </h3>
+
+                  <div className="mt-4 space-y-3 text-sm">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-zinc-500">Event starts</span>
+
+                      <span className="text-right font-medium text-zinc-900 dark:text-white">
+                        {formatDate(selectedEvent.startDate)}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between gap-4">
+                      <span className="text-zinc-500">Event ends</span>
+
+                      <span className="text-right font-medium text-zinc-900 dark:text-white">
+                        {formatDate(selectedEvent.endDate)}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between gap-4">
+                      <span className="text-zinc-500">Ticket sales start</span>
+
+                      <span className="text-right font-medium text-zinc-900 dark:text-white">
+                        {formatDate(selectedEvent.salesStart)}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between gap-4">
+                      <span className="text-zinc-500">Ticket sales end</span>
+
+                      <span className="text-right font-medium text-zinc-900 dark:text-white">
+                        {formatDate(selectedEvent.salesEnd)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* UPDATE EVENT STATUS */}
+
+                <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                    Update Event Status
+                  </h3>
+
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Change the current status of this event.
+                  </p>
+
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                    <select
+                      id="event-status"
+                      name="event-status"
+                      value={statusDraft}
+                      onChange={(e) =>
+                        setStatusDraft(e.target.value as EventStatus)
+                      }
+                      className={inputClass}
+                    >
+                      {EVENT_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleUpdateStatus()}
+                      disabled={
+                        isUpdatingStatus || statusDraft === selectedEvent.status
+                      }
+                      className={buttonClass}
+                    >
+                      {isUpdatingStatus ? (
+                        <RefreshCw size={16} className="animate-spin" />
+                      ) : (
+                        <Save size={16} />
+                      )}
+
+                      {isUpdatingStatus ? "Saving..." : "Save Status"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* GENERATE TICKET INVENTORY */}
+
+                <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                  <div className="flex items-start gap-3">
+                    <div className="rounded-lg bg-purple-100 p-3 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                      <Ticket size={20} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                        Ticket Inventory
+                      </h3>
+
+                      <p className="mt-1 text-xs leading-5 text-zinc-500">
+                        Generate tickets based on this event's capacity. Your
+                        backend currently allows inventory generation for draft
+                        events.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerateInventory()}
+                    disabled={
+                      isGeneratingInventory || selectedEvent.status !== "DRAFT"
+                    }
+                    className={`${buttonClass} mt-4 w-full`}
+                  >
+                    {isGeneratingInventory ? (
+                      <>
+                        <RefreshCw size={16} className="animate-spin" />
+                        Generating Inventory...
+                      </>
+                    ) : (
+                      <>
+                        <Ticket size={17} />
+                        Generate Ticket Inventory
+                      </>
+                    )}
+                  </button>
+
+                  {selectedEvent.status !== "DRAFT" && (
+                    <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                      Inventory generation is available only for draft events.
+                    </p>
+                  )}
+                </div>
+
+                {/* DETAIL FOOTER */}
+
+                <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                  <p className="text-xs text-zinc-400">Event ID</p>
+
+                  <p className="mt-1 break-all font-mono text-xs text-zinc-500">
+                    {selectedEvent.id}
+                  </p>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       )}

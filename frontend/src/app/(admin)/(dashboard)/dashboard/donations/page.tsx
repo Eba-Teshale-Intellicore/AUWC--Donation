@@ -560,7 +560,7 @@ export default function DonationPage() {
         <div>
           <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800/60">
+              <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400">
                 <tr>
                   <th className="px-5 py-4 font-semibold">Donor</th>
 
