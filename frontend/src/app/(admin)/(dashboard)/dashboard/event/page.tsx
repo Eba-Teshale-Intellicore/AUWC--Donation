@@ -249,64 +249,61 @@ export default function EventPage() {
         role="presentation"
       >
         <div>
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900"
-          >
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold text-zinc-500 dark:text-white">
-                      Add Event
-                    </h2>
-                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                      Create New Event
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    // onClick={}
-                    aria-label="Close the ADD event"
-                    className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-           
-              <form
-                // onSubmit={handleSubmit}
-                noValidate
-                className={formClass}
+              <div>
+                <h2 className="text-xl font-bold text-zinc-500 dark:text-white">
+                  Add Event
+                </h2>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  Create New Event
+                </p>
+              </div>
+              <button
+                type="button"
+                // onClick={}
+                aria-label="Close the ADD event"
+                className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
-                
-                <div>
-                  <label htmlFor="title" className={labelClass}>
-                    Username
-                  </label>
-                  <input
-                    id="title"
-                    name="title"
-                    type="text"
-                    autoComplete="title"
-                    placeholder="Enter title"
-                    // value={title}
-                    required
-                    // aria-invalid={!!error.title}
-                    // aria-describedby={error.title ? "title-error" : undefined}
-                    // onChange={(e) => {
-                    //   setTitle(e.target.value);
-                    //   setError((prev) => ({
-                    //     ...prev,
-                    //     username: undefined,
-                    //   }));
-                    // }}
-                    className={inputClass}
-                  />
-                  {/* {error.title && (
+                <X size={20} />
+              </button>
+            </div>
+
+            <form
+              // onSubmit={handleSubmit}
+              noValidate
+              className={formClass}
+            >
+              <div>
+                <label htmlFor="title" className={labelClass}>
+                  Username
+                </label>
+                <input
+                  id="title"
+                  name="title"
+                  type="text"
+                  autoComplete="title"
+                  placeholder="Enter title"
+                  // value={title}
+                  required
+                  // aria-invalid={!!error.title}
+                  // aria-describedby={error.title ? "title-error" : undefined}
+                  // onChange={(e) => {
+                  //   setTitle(e.target.value);
+                  //   setError((prev) => ({
+                  //     ...prev,
+                  //     username: undefined,
+                  //   }));
+                  // }}
+                  className={inputClass}
+                />
+                {/* {error.title && (
                     <p id="username-error" className={errorClass}>
                       {error.title}
                     </p>
                   )} */}
-                </div>
-              </form>
-            </main>
+              </div>
+            </form>
           </div>
         </div>
       </div>
