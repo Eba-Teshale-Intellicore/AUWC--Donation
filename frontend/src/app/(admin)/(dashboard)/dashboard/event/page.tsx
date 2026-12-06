@@ -247,7 +247,7 @@ export default function EventPage() {
         className="fixed inset-0 z-50 flex itemms-center justify-center bg-black/50 p-4"
         role="presentation"
       >
-        <div className="flex items-center justify-between gap-3">
+        {/* <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-zinc-500">Add Event</h2>
             <p className="mt-1 text-xs text-zinc-500">Create New Event</p>
@@ -261,7 +261,7 @@ export default function EventPage() {
             <X size={20} />
           </button>
         </div>
-        <div>
+        <div> */}
           {/* <div className="flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white">
             <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5"> */}
           <form
