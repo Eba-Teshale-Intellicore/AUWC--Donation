@@ -210,7 +210,8 @@ export default function EventPage() {
     "inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white transition hover:border-[#89539F] hover:bg-[#89539F] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
   const formClass =
-    "w-full max-w-sm space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-[#141416] sm:p-8";
+    "w-full space-y-6 rounded-2xl bg-zinc-50 border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-800/60";
+
   const formHeWrapperClass =
     "flex flex-col items-center gap-3 border-b border-zinc-200 pb-5 dark:border-zinc-800";
 
