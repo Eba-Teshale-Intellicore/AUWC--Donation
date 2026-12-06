@@ -249,14 +249,9 @@ export default function EventPage() {
         role="presentation"
       >
         <div>
-          <div className="flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white">
-            <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5">
-              <form
-                // onSubmit={handleSubmit}
-                noValidate
-                className={formClass}
-              >
-                <div className="flex items-center justify-between gap-3">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <div className="flex items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-bold text-zinc-500 dark:text-white">
                       Add Event
@@ -274,6 +269,13 @@ export default function EventPage() {
                     <X size={20} />
                   </button>
                 </div>
+           
+              <form
+                // onSubmit={handleSubmit}
+                noValidate
+                className={formClass}
+              >
+                
                 <div>
                   <label htmlFor="title" className={labelClass}>
                     Username
