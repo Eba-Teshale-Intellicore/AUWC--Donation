@@ -210,7 +210,7 @@ export default function EventPage() {
     "inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white transition hover:border-[#89539F] hover:bg-[#89539F] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
   const formClass =
-    "w-full space-y-6 rounded-2xl bg-zinc-50 border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-800/60";
+    "rounded-2xl bg-zinc-50 border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-800/60";
 
   const formHeWrapperClass =
     "flex flex-col items-center gap-3 border-b border-zinc-200 pb-5 dark:border-zinc-800";
@@ -249,27 +249,26 @@ export default function EventPage() {
         // "flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] ";
         role="presentation"
       >
-        <div>
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-bold text-zinc-500 dark:text-white">
-                  Add Event
-                </h2>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                  Create New Event
-                </p>
-              </div>
-              <button
-                type="button"
-                // onClick={}
-                aria-label="Close the ADD event"
-                className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
-              >
-                <X size={20} />
-              </button>
+        <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
+                Add Event
+              </h2>
+              <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                Create New Event
+              </p>
             </div>
-
+            <button
+              type="button"
+              // onClick={}
+              aria-label="Close the ADD event"
+              className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <div className="mt-6 space-y-5">
             <form
               // onSubmit={handleSubmit}
               noValidate

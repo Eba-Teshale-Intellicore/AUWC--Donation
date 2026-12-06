@@ -731,7 +731,7 @@ export default function DonationPage() {
                   Donation Details
                 </h2>
 
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
                   Donation record information
                 </p>
               </div>
