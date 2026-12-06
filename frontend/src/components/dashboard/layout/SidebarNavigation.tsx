@@ -31,7 +31,7 @@ const navigation = [
   },
   {
     name: "Donors",
-    href: "/dashboard/donors",
+    href: "/dashboard/event",
     icon: Heart,
   },
   {

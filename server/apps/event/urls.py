@@ -82,19 +82,19 @@ urlpatterns = [
     # ==================================================
 
     path(
-        "management/events/",
+        "manage/events/",
         EventManagementListView.as_view(),
         name="management-event-list",
     ),
 
     path(
-        "management/events/<uuid:pk>/",
+        "manage/events/<uuid:pk>/",
         EventManagementDetailView.as_view(),
         name="management-event-detail",
     ),
 
     path(
-        "management/events/<uuid:event_id>/generate-inventory/",
+        "manage/events/<uuid:event_id>/generate-inventory/",
         EventInventoryGenerateView.as_view(),
         name="management-event-generate-inventory",
     ),
@@ -104,13 +104,13 @@ urlpatterns = [
     # ==================================================
 
     path(
-        "management/packages/",
+        "manage/packages/",
         TicketPackageManagementListView.as_view(),
         name="management-package-list",
     ),
 
     path(
-        "management/packages/<uuid:pk>/",
+        "manage/packages/<uuid:pk>/",
         TicketPackageManagementDetailView.as_view(),
         name="management-package-detail",
     ),
@@ -120,13 +120,13 @@ urlpatterns = [
     # ==================================================
 
     path(
-        "management/orders/",
+        "manage/orders/",
         TicketOrderManagementListView.as_view(),
         name="management-order-list",
     ),
 
     path(
-        "management/orders/<uuid:pk>/",
+        "manage/orders/<uuid:pk>/",
         TicketOrderManagementDetailView.as_view(),
         name="management-order-detail",
     ),
@@ -136,13 +136,13 @@ urlpatterns = [
     # ==================================================
 
     path(
-        "management/tickets/",
+        "manage/tickets/",
         TicketManagementListView.as_view(),
         name="management-ticket-list",
     ),
 
     path(
-        "management/tickets/<uuid:pk>/",
+        "manage/tickets/<uuid:pk>/",
         TicketManagementDetailView.as_view(),
         name="management-ticket-detail",
     ),
@@ -152,7 +152,7 @@ urlpatterns = [
     # ==================================================
 
     path(
-        "management/summary/",
+        "manage/summary/",
         EventManagementSummaryView.as_view(),
         name="management-event-summary",
     ),

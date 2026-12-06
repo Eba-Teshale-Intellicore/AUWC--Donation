@@ -39,6 +39,7 @@ interface Donation {
 
   status: DonationStatus;
   receipt_url: string;
+  payment_method: string;
 
   created_at: string;
   updated_at: string;
