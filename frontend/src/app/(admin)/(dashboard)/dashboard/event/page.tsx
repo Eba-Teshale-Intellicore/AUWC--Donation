@@ -244,69 +244,68 @@ export default function EventPage() {
         </button>
       </section>
       <div
-        className="fixed inset-0 z-50 flex itemms-center justify-center bg-black/50 p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center text-[#0B0B0C] dark:bg-[#0B0B0C]/50 p-4 dark:text-white"
+        // "flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] ";
         role="presentation"
       >
-        {/* <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-zinc-500">Add Event</h2>
-            <p className="mt-1 text-xs text-zinc-500">Create New Event</p>
-          </div>
-          <button
-            type="button"
-            // onClick={}
-            aria-label="Close the ADD event"
-            className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
-          >
-            <X size={20} />
-          </button>
-        </div>
-        <div> */}
-          {/* <div className="flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white">
-            <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5"> */}
-          <form
-            // onSubmit={handleSubmit}
-            noValidate
-            className={formClass}
-          >
-            <div className={formHeWrapperClass}>
-              <h2 className={formheadClass}>Login</h2>
-              <p className={descriptionClass}>
-                Welcome Back to AUWC managemant !!!
-              </p>
-            </div>
-            <div>
-              <label htmlFor="title" className={labelClass}>
-                Username
-              </label>
-              <input
-                id="title"
-                name="title"
-                type="text"
-                autoComplete="title"
-                placeholder="Enter title"
-                // value={title}
-                required
-                // aria-invalid={!!error.title}
-                // aria-describedby={error.title ? "title-error" : undefined}
-                // onChange={(e) => {
-                //   setTitle(e.target.value);
-                //   setError((prev) => ({
-                //     ...prev,
-                //     username: undefined,
-                //   }));
-                // }}
-                className={inputClass}
-              />
-              {/* {error.title && (
+        <div>
+          <div className="flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white">
+            <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5">
+              <form
+                // onSubmit={handleSubmit}
+                noValidate
+                className={formClass}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold text-zinc-500 dark:text-white">
+                      Add Event
+                    </h2>
+                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                      Create New Event
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    // onClick={}
+                    aria-label="Close the ADD event"
+                    className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+                <div>
+                  <label htmlFor="title" className={labelClass}>
+                    Username
+                  </label>
+                  <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    autoComplete="title"
+                    placeholder="Enter title"
+                    // value={title}
+                    required
+                    // aria-invalid={!!error.title}
+                    // aria-describedby={error.title ? "title-error" : undefined}
+                    // onChange={(e) => {
+                    //   setTitle(e.target.value);
+                    //   setError((prev) => ({
+                    //     ...prev,
+                    //     username: undefined,
+                    //   }));
+                    // }}
+                    className={inputClass}
+                  />
+                  {/* {error.title && (
                     <p id="username-error" className={errorClass}>
                       {error.title}
                     </p>
                   )} */}
-            </div>
-          </form>
-          {/* </main> */}
-          {/* </div> */}
+                </div>
+              </form>
+            </main>
+          </div>
         </div>
       </div>
     </div>
