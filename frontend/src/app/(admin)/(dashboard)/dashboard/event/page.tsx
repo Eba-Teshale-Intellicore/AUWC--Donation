@@ -262,51 +262,51 @@ export default function EventPage() {
           </button>
         </div>
         <div>
-          <div className="flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white">
-            <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5">
-              <form
-                // onSubmit={handleSubmit}
-                noValidate
-                className={formClass}
-              >
-                <div className={formHeWrapperClass}>
-                  <h2 className={formheadClass}>Login</h2>
-                  <p className={descriptionClass}>
-                    Welcome Back to AUWC managemant !!!
-                  </p>
-                </div>
-                <div>
-                  <label htmlFor="title" className={labelClass}>
-                    Username
-                  </label>
-                  <input
-                    id="title"
-                    name="title"
-                    type="text"
-                    autoComplete="title"
-                    placeholder="Enter title"
-                    // value={title}
-                    required
-                    // aria-invalid={!!error.title}
-                    // aria-describedby={error.title ? "title-error" : undefined}
-                    // onChange={(e) => {
-                    //   setTitle(e.target.value);
-                    //   setError((prev) => ({
-                    //     ...prev,
-                    //     username: undefined,
-                    //   }));
-                    // }}
-                    className={inputClass}
-                  />
-                  {/* {error.title && (
+          {/* <div className="flex min-h-screen w-full flex-col bg-white text-[#0B0B0C] dark:bg-[#0B0B0C] dark:text-white">
+            <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5"> */}
+          <form
+            // onSubmit={handleSubmit}
+            noValidate
+            className={formClass}
+          >
+            <div className={formHeWrapperClass}>
+              <h2 className={formheadClass}>Login</h2>
+              <p className={descriptionClass}>
+                Welcome Back to AUWC managemant !!!
+              </p>
+            </div>
+            <div>
+              <label htmlFor="title" className={labelClass}>
+                Username
+              </label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                autoComplete="title"
+                placeholder="Enter title"
+                // value={title}
+                required
+                // aria-invalid={!!error.title}
+                // aria-describedby={error.title ? "title-error" : undefined}
+                // onChange={(e) => {
+                //   setTitle(e.target.value);
+                //   setError((prev) => ({
+                //     ...prev,
+                //     username: undefined,
+                //   }));
+                // }}
+                className={inputClass}
+              />
+              {/* {error.title && (
                     <p id="username-error" className={errorClass}>
                       {error.title}
                     </p>
                   )} */}
-                </div>
-              </form>
-            </main>
-          </div>
+            </div>
+          </form>
+          {/* </main> */}
+          {/* </div> */}
         </div>
       </div>
     </div>
