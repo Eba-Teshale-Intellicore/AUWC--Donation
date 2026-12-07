@@ -166,23 +166,8 @@ class EventInventoryGenerateView(
             id=pk,
         )
 
-        if event.status != Event.Status.DRAFT:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": (
-                        "Ticket inventory can only be generated "
-                        "for draft events."
-                    ),
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
         try:
             generated_count = generate_event_tickets(event.id)
-
-            event.refresh_from_db()
 
             return Response(
                 {
@@ -204,7 +189,6 @@ class EventInventoryGenerateView(
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
 
 # ============================================================
 # TICKET PACKAGE MANAGEMENT LIST + CREATE

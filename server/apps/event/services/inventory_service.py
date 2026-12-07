@@ -10,8 +10,8 @@ def generate_event_tickets(event_id):
     """
     Generate one ticket record for every unit of event capacity.
 
-    Only draft events can have inventory generated.
-    Inventory can only be generated once.
+    Inventory can be generated for DRAFT or PUBLISHED events,
+    but only once and only when no orders exist.
     """
 
     event = (
@@ -20,9 +20,14 @@ def generate_event_tickets(event_id):
         .get(id=event_id)
     )
 
-    if event.status != Event.Status.DRAFT:
+    allowed_statuses = {
+        Event.Status.DRAFT,
+        Event.Status.PUBLISHED,
+    }
+
+    if event.status not in allowed_statuses:
         raise ValueError(
-            "Inventory can only be generated for draft events."
+            "Inventory can only be generated for draft or published events."
         )
 
     if event.capacity <= 0:
@@ -33,6 +38,11 @@ def generate_event_tickets(event_id):
     if event.tickets.exists():
         raise ValueError(
             "Ticket inventory has already been generated."
+        )
+
+    if event.ticket_orders.exists():
+        raise ValueError(
+            "Cannot generate inventory because event orders already exist."
         )
 
     tickets = [
