@@ -594,7 +594,24 @@ export default function EventPage() {
         },
       );
 
+      // const data = response.data;
+
+      // if (data.checkout_url) {
+      //   toast.success(
+      //     "Your reservation was created. Redirecting to payment...",
+      //   );
+
+      //   window.location.assign(data.checkout_url);
+      //   return;
+      // }
+
+      // toast.error(data.message || "Payment checkout could not be created.");
+
       const data = response.data;
+
+      console.log("Ticket Order API Response:", data);
+      console.log("Checkout URL:", data.checkout_url);
+      console.log("Order:", data.order);
 
       if (data.checkout_url) {
         toast.success(
@@ -605,15 +622,21 @@ export default function EventPage() {
         return;
       }
 
+      console.error("Chapa checkout URL is missing:", data);
+
       toast.error(data.message || "Payment checkout could not be created.");
     } catch (error) {
-      const message = getErrorMessage(error);
-
-      toast.error(message);
-
-      // A 502 response can mean that payment initialization
-      // could not be confirmed. Keep the reference for support.
       if (axios.isAxiosError(error)) {
+        console.error("Ticket Order Error:", {
+          status: error.response?.status,
+          response: error.response?.data,
+          url: error.config?.url,
+          method: error.config?.method,
+        });
+
+        const message = getErrorMessage(error);
+        toast.error(message);
+
         const reference = error.response?.data?.reference;
 
         if (reference) {
@@ -621,10 +644,32 @@ export default function EventPage() {
             duration: 10000,
           });
         }
+      } else {
+        console.error("Unexpected Ticket Order Error:", error);
+        toast.error("An unexpected error occurred.");
       }
     } finally {
       setIsSubmitting(false);
     }
+    // } catch (error) {
+    //   const message = getErrorMessage(error);
+
+    //   toast.error(message);
+
+    //   // A 502 response can mean that payment initialization
+    //   // could not be confirmed. Keep the reference for support.
+    //   if (axios.isAxiosError(error)) {
+    //     const reference = error.response?.data?.reference;
+
+    //     if (reference) {
+    //       toast.info(`Reservation reference: ${reference}`, {
+    //         duration: 10000,
+    //       });
+    //     }
+    //   }
+    // } finally {
+    //   setIsSubmitting(false);
+    // }
   }
 
   // ============================================================
