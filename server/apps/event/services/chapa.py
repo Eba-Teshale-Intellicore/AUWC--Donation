@@ -7,7 +7,10 @@ from urllib.parse import quote
 
 from ..models.ticketOrder import TicketOrder
 from urllib.parse import quote, urlparse
+import logging
+import requests
 
+logger = logging.getLogger(__name__)
 
 CHAPA_TIMEOUT = 30
 
@@ -130,32 +133,97 @@ def initialize_payment(order: TicketOrder) -> dict:
 
     url = f"{get_chapa_base_url()}/v1/transaction/initialize"
 
+    # try:
+    #     response = requests.post(
+    #         url,
+    #         json=payload,
+    #         headers=get_headers(),
+    #         timeout=CHAPA_TIMEOUT,
+    #     )
+
+    #     response.raise_for_status()
+    #     result = response.json()
+
+    # except requests.exceptions.Timeout as exc:
+    #     raise ChapaError(
+    #         "Chapa payment initialization timed out."
+    #     ) from exc
+
+    # except requests.exceptions.RequestException as exc:
+    #     raise ChapaError(
+    #         "Unable to connect to Chapa."
+    #     ) from exc
+
+    # except ValueError as exc:
+    #     raise ChapaError(
+    #         "Chapa returned an invalid JSON response."
+    #     ) from exc
+
     try:
         response = requests.post(
             url,
             json=payload,
             headers=get_headers(),
-            timeout=CHAPA_TIMEOUT,
+            timeout=(10, 30),
         )
 
         response.raise_for_status()
         result = response.json()
 
     except requests.exceptions.Timeout as exc:
+        logger.exception("Chapa connection timed out")
+
         raise ChapaError(
-            "Chapa payment initialization timed out."
+            "Chapa connection timed out."
+        ) from exc
+
+    except requests.exceptions.SSLError as exc:
+        logger.exception("Chapa SSL connection failed")
+
+        raise ChapaError(
+            "Chapa SSL connection failed."
+        ) from exc
+
+    except requests.exceptions.ProxyError as exc:
+        logger.exception("Chapa proxy connection failed")
+
+        raise ChapaError(
+            "Chapa proxy connection failed."
+        ) from exc
+
+    except requests.exceptions.ConnectionError as exc:
+        logger.exception("Chapa network connection failed")
+
+        raise ChapaError(
+            "Chapa network connection failed."
+        ) from exc
+
+    except requests.exceptions.HTTPError as exc:
+        logger.exception("Chapa returned an HTTP error")
+
+        status_code = (
+            exc.response.status_code
+            if exc.response is not None
+            else "Unknown"
+        )
+
+        raise ChapaError(
+            f"Chapa HTTP error: {status_code}"
         ) from exc
 
     except requests.exceptions.RequestException as exc:
+        logger.exception("Unexpected Chapa request error")
+
         raise ChapaError(
-            "Unable to connect to Chapa."
+            "Unexpected Chapa request error."
         ) from exc
 
     except ValueError as exc:
-        raise ChapaError(
-            "Chapa returned an invalid JSON response."
-        ) from exc
+        logger.exception("Invalid Chapa JSON response")
 
+        raise ChapaError(
+            "Chapa returned invalid JSON."
+        ) from exc
     if not isinstance(result, dict):
         raise ChapaError("Invalid response received from Chapa.")
 
