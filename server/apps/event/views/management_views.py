@@ -154,16 +154,17 @@ class EventManagementDetailView(
 # GENERATE EVENT TICKET INVENTORY
 # ============================================================
 
+
 class EventInventoryGenerateView(
     StaffManagementMixin,
     APIView,
 ):
 
-    def post(self, request, pk):
+    def post(self, request, event_id):
 
         event = get_object_or_404(
             Event,
-            id=pk,
+            id=event_id,
         )
 
         try:
@@ -181,7 +182,6 @@ class EventInventoryGenerateView(
             )
 
         except ValueError as exc:
-
             return Response(
                 {
                     "success": False,
@@ -189,6 +189,7 @@ class EventInventoryGenerateView(
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
 
 # ============================================================
 # TICKET PACKAGE MANAGEMENT LIST + CREATE
