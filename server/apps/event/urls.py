@@ -63,6 +63,11 @@ urlpatterns = [
         TicketOrderCreateView.as_view(),
         name="ticket-order-create",
     ),
+    path(
+        "<uuid:event_id>/ticket-orders/",
+        TicketOrderCreateView.as_view(),
+        name="ticket-order-create",
+    ),
 
     path(
         "ticket-orders/<uuid:reference>/verify/",
