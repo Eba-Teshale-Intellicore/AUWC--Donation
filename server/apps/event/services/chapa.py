@@ -119,8 +119,8 @@ def initialize_payment(order: TicketOrder) -> dict:
         "callback_url": callback_url,
         "return_url": return_url,
         "customization": {
-            "title": "Fellowship Fund Ticket",
-            "description": "Event ticket payment",
+            "title": "Event Tiket",
+            "description": "Fellowship Fund",
         },
     }
 
