@@ -8,7 +8,6 @@ from urllib.parse import quote
 from ..models.ticketOrder import TicketOrder
 from urllib.parse import quote, urlparse
 import logging
-import requests
 
 logger = logging.getLogger(__name__)
 

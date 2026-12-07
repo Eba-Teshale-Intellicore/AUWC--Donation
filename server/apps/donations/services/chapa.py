@@ -1,4 +1,4 @@
-
+import logging
 import requests
 
 
@@ -76,21 +76,60 @@ def initialize_payment(donation: Donation) -> dict:
             url,
             json=payload,
             headers=get_headers(),
-            timeout=CHAPA_TIMEOUT,
+            timeout=(10, 30),
         )
 
-        response.raise_for_status()
+        try:
+            result = response.json()
+        except ValueError as exc:
+            logger.error(
+                "Chapa returned non-JSON response. HTTP status: %s",
+                response.status_code,
+            )
+            raise ChapaError(
+                "Chapa returned an invalid response."
+            ) from exc
 
-        result = response.json()
+        if not response.ok:
+            chapa_message = (
+                result.get("message", "No error message provided.")
+                if isinstance(result, dict)
+                else "Invalid response format."
+            )
+
+            logger.error(
+                "Chapa initialization rejected. HTTP status: %s | "
+                "Message: %s",
+                response.status_code,
+                chapa_message,
+            )
+
+            raise ChapaError(
+                f"Chapa rejected initialization (HTTP {response.status_code})."
+            )
 
     except requests.exceptions.Timeout as exc:
+        logger.exception("Chapa connection timed out")
         raise ChapaError(
-            "Chapa payment initialization timed out."
+            "Chapa connection timed out."
+        ) from exc
+
+    except requests.exceptions.SSLError as exc:
+        logger.exception("Chapa SSL connection failed")
+        raise ChapaError(
+            "Chapa SSL connection failed."
+        ) from exc
+
+    except requests.exceptions.ConnectionError as exc:
+        logger.exception("Chapa network connection failed")
+        raise ChapaError(
+            "Chapa network connection failed."
         ) from exc
 
     except requests.exceptions.RequestException as exc:
+        logger.exception("Unexpected Chapa request error")
         raise ChapaError(
-            "Unable to connect to Chapa."
+            "Unexpected Chapa request error."
         ) from exc
 
     except ValueError as exc:
