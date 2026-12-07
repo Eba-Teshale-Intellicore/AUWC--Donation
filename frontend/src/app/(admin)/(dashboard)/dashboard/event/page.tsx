@@ -12,6 +12,7 @@ import {
   Eye,
   Ticket,
   Save,
+  Package,
 } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -20,7 +21,7 @@ import axios from "axios";
 import api, { initializeCsrf } from "@/lib/axios";
 
 // ======================================================
-// EVENT STATUS
+// CONSTANTS AND TYPES
 // ======================================================
 
 const EVENT_STATUSES = [
@@ -31,152 +32,6 @@ const EVENT_STATUSES = [
 ] as const;
 
 type EventStatus = (typeof EVENT_STATUSES)[number];
-
-function getStatusClass(status: EventStatus): string {
-  switch (status) {
-    case "PUBLISHED":
-      return "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300";
-
-    case "DRAFT":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300";
-
-    case "COMPLETED":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300";
-
-    case "CANCELLED":
-      return "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300";
-
-    default:
-      return "bg-zinc-100 text-zinc-600";
-  }
-}
-
-// ======================================================
-// EVENT FORM SCHEMA
-// ======================================================
-
-const eventCreateSchema = z
-  .object({
-    title: z
-      .string()
-      .trim()
-      .min(3, "Title must contain at least 3 characters.")
-      .max(200, "Title cannot exceed 200 characters."),
-
-    description: z
-      .string()
-      .trim()
-      .max(10000, "Description cannot exceed 10000 characters."),
-
-    location: z
-      .string()
-      .trim()
-      .max(255, "Location cannot exceed 255 characters."),
-
-    ticketPrice: z.coerce
-      .number()
-      .finite("Enter a valid ticket price.")
-      .positive("Ticket price must be greater than zero.")
-      .max(9999999999.99, "Ticket price is too large.")
-      .refine(
-        (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8,
-        "Ticket price can have at most 2 decimal places.",
-      ),
-
-    currency: z.literal("ETB"),
-
-    capacity: z.coerce
-      .number()
-      .int("Capacity must be a whole number.")
-      .positive("Capacity must be greater than zero.")
-      .max(2147483647, "Capacity is too large."),
-
-    startDate: z.string().min(1, "Event start date is required."),
-    endDate: z.string().min(1, "Event end date is required."),
-    salesStart: z.string().min(1, "Sales start date is required."),
-    salesEnd: z.string().min(1, "Sales end date is required."),
-
-    status: z.enum(EVENT_STATUSES),
-  })
-  .superRefine((data, ctx) => {
-    const startDate = Date.parse(data.startDate);
-    const endDate = Date.parse(data.endDate);
-    const salesStart = Date.parse(data.salesStart);
-    const salesEnd = Date.parse(data.salesEnd);
-
-    if (
-      !Number.isFinite(startDate) ||
-      !Number.isFinite(endDate) ||
-      !Number.isFinite(salesStart) ||
-      !Number.isFinite(salesEnd)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["startDate"],
-        message: "Please provide valid dates.",
-      });
-
-      return;
-    }
-
-    if (endDate <= startDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "Event end must be after event start.",
-      });
-    }
-
-    if (salesEnd <= salesStart) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["salesEnd"],
-        message: "Sales end must be after sales start.",
-      });
-    }
-
-    if (salesStart >= startDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["salesStart"],
-        message: "Ticket sales must start before the event.",
-      });
-    }
-
-    if (salesEnd > startDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["salesEnd"],
-        message: "Ticket sales must end before or at event start.",
-      });
-    }
-  });
-
-// ======================================================
-// FORM TYPES
-// ======================================================
-
-interface EventFormValues {
-  title: string;
-  description: string;
-  location: string;
-  ticketPrice: string;
-  currency: "ETB";
-  capacity: string;
-  startDate: string;
-  endDate: string;
-  salesStart: string;
-  salesEnd: string;
-  status: EventStatus;
-}
-
-type EventFormField = keyof EventFormValues;
-
-type FormErrors = Partial<Record<EventFormField, string>>;
-
-// ======================================================
-// API TYPES
-// ======================================================
 
 interface Event {
   id: string;
@@ -195,18 +50,14 @@ interface Event {
   updated_at: string;
 }
 
-interface EventCreateRequest {
-  title: string;
-  description: string;
-  location: string;
-  ticketPrice: number;
-  currency: "ETB";
-  capacity: number;
-  startDate: string;
-  endDate: string;
-  salesStart: string;
-  salesEnd: string;
-  status: EventStatus;
+interface TicketPackage {
+  id: string;
+  event: string;
+  name: string;
+  quantity: number;
+  totalPrice: string;
+  is_active: boolean;
+  created_at: string;
 }
 
 interface PaginatedResponse<T> {
@@ -215,8 +66,6 @@ interface PaginatedResponse<T> {
   previous: string | null;
   results: T[];
 }
-
-type EventManagementResponse = PaginatedResponse<Event>;
 
 interface InventoryResponse {
   success: boolean;
@@ -227,15 +76,132 @@ interface InventoryResponse {
 }
 
 // ======================================================
-// INITIAL FORM VALUES
+// FORM TYPES
 // ======================================================
 
-const initialFormData: EventFormValues = {
+interface EventFormValues {
+  title: string;
+  description: string;
+  location: string;
+  ticketPrice: string;
+  capacity: string;
+  startDate: string;
+  endDate: string;
+  salesStart: string;
+  salesEnd: string;
+  status: EventStatus;
+}
+
+interface PackageFormValues {
+  event: string;
+  name: string;
+  quantity: string;
+  is_active: boolean;
+}
+
+type EventFormField = keyof EventFormValues;
+type PackageFormField = keyof PackageFormValues;
+
+type EventErrors = Partial<Record<EventFormField, string>>;
+type PackageErrors = Partial<Record<PackageFormField, string>>;
+
+// ======================================================
+// VALIDATION
+// ======================================================
+
+const eventSchema = z
+  .object({
+    title: z.string().trim().min(3).max(200),
+    description: z.string().trim().max(10000),
+    location: z.string().trim().max(255),
+
+    ticketPrice: z.coerce
+      .number()
+      .finite()
+      .positive()
+      .max(9999999999.99)
+      .refine(
+        (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8,
+        "Ticket price can have at most 2 decimal places.",
+      ),
+
+    capacity: z.coerce.number().int().positive().max(2147483647),
+
+    startDate: z.string().min(1, "Event start is required."),
+    endDate: z.string().min(1, "Event end is required."),
+    salesStart: z.string().min(1, "Sales start is required."),
+    salesEnd: z.string().min(1, "Sales end is required."),
+
+    status: z.enum(EVENT_STATUSES),
+  })
+  .superRefine((data, ctx) => {
+    const start = Date.parse(data.startDate);
+    const end = Date.parse(data.endDate);
+    const salesStart = Date.parse(data.salesStart);
+    const salesEnd = Date.parse(data.salesEnd);
+
+    if (![start, end, salesStart, salesEnd].every(Number.isFinite)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["startDate"],
+        message: "Please enter valid dates.",
+      });
+      return;
+    }
+
+    if (end <= start) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: "Event end must be after event start.",
+      });
+    }
+
+    if (salesEnd <= salesStart) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["salesEnd"],
+        message: "Sales end must be after sales start.",
+      });
+    }
+
+    if (salesStart >= start) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["salesStart"],
+        message: "Sales must start before the event.",
+      });
+    }
+
+    if (salesEnd > start) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["salesEnd"],
+        message: "Sales must end before or at event start.",
+      });
+    }
+  });
+
+const packageSchema = z.object({
+  event: z.string().uuid("Please select a valid event."),
+  name: z.string().trim().min(3).max(200),
+  quantity: z.coerce
+    .number()
+    .int("Quantity must be a whole number.")
+    .positive("Quantity must be greater than zero.")
+    .max(10, "A package cannot contain more than 10 tickets."),
+  is_active: z.boolean(),
+});
+
+// ======================================================
+// INITIAL VALUES
+// ======================================================
+
+const initialEventForm: EventFormValues = {
   title: "",
   description: "",
   location: "",
   ticketPrice: "",
-  currency: "ETB",
   capacity: "",
   startDate: "",
   endDate: "",
@@ -244,8 +210,33 @@ const initialFormData: EventFormValues = {
   status: "DRAFT",
 };
 
+const initialPackageForm: PackageFormValues = {
+  event: "",
+  name: "",
+  quantity: "",
+  is_active: true,
+};
+
 // ======================================================
-// DATE HELPERS
+// STYLES
+// ======================================================
+
+const inputClass =
+  "w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white";
+
+const buttonClass =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#89539F] disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-zinc-800 dark:text-zinc-200";
+
+const errorClass = "mt-1 text-xs text-red-600 dark:text-red-400";
+
+// ======================================================
+// HELPERS
 // ======================================================
 
 function toISODateTime(value: string): string {
@@ -271,181 +262,176 @@ function formatDate(value: string): string {
   }).format(date);
 }
 
-// ======================================================
-// BACKEND ERROR HELPER
-// ======================================================
+function getStatusClass(status: EventStatus): string {
+  switch (status) {
+    case "PUBLISHED":
+      return "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300";
+    case "DRAFT":
+      return "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300";
+    case "COMPLETED":
+      return "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300";
+    case "CANCELLED":
+      return "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300";
+  }
+}
 
-function getBackendFieldErrors(data: unknown): FormErrors {
-  const result: FormErrors = {};
+function getListResults<T>(data: T[] | PaginatedResponse<T>): T[] {
+  return Array.isArray(data) ? data : (data.results ?? []);
+}
 
-  if (!data || typeof data !== "object") {
-    return result;
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as Record<string, unknown> | undefined;
+
+    const message = data?.detail ?? data?.message;
+
+    if (message) return String(message);
+
+    if (error.response?.status === 401) {
+      return "Please log in again.";
+    }
+
+    if (error.response?.status === 403) {
+      return "You do not have permission to perform this action.";
+    }
   }
 
-  const response = data as Record<string, unknown>;
-
-  const fields: EventFormField[] = [
-    "title",
-    "description",
-    "location",
-    "ticketPrice",
-    "currency",
-    "capacity",
-    "startDate",
-    "endDate",
-    "salesStart",
-    "salesEnd",
-    "status",
-  ];
-
-  fields.forEach((field) => {
-    const message = response[field];
-
-    if (Array.isArray(message) && message.length > 0) {
-      result[field] = String(message[0]);
-    } else if (typeof message === "string") {
-      result[field] = message;
-    }
-  });
-
-  return result;
+  return error instanceof Error ? error.message : fallback;
 }
 
 // ======================================================
-// MAIN EVENT MANAGEMENT PAGE
+// MAIN PAGE
 // ======================================================
 
 export default function EventPage() {
   // ----------------------------------------------------
-  // STATE
+  // EVENT STATE
   // ----------------------------------------------------
 
   const [events, setEvents] = useState<Event[]>([]);
-
-  const [formData, setFormData] = useState<EventFormValues>(initialFormData);
-
-  const [errors, setErrors] = useState<FormErrors>({});
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [isLoading, setIsLoading] = useState(true);
-
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+  const [isSubmittingEvent, setIsSubmittingEvent] = useState(false);
 
+  const [eventForm, setEventForm] = useState<EventFormValues>(initialEventForm);
+
+  const [eventErrors, setEventErrors] = useState<EventErrors>({});
+
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
 
   const [statusDraft, setStatusDraft] = useState<EventStatus>("DRAFT");
-
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
-
   const [isGeneratingInventory, setIsGeneratingInventory] = useState(false);
 
   // ----------------------------------------------------
-  // STYLES
+  // TICKET PACKAGE STATE
   // ----------------------------------------------------
 
-  const inputClass =
-    "w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-[#A56BB8] focus:ring-2 focus:ring-[#A56BB8]/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500";
+  const [packages, setPackages] = useState<TicketPackage[]>([]);
+  const [isLoadingPackages, setIsLoadingPackages] = useState(true);
+  const [isRefreshingPackages, setIsRefreshingPackages] = useState(false);
 
-  const buttonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-[#A56BB8] bg-[#A56BB8] px-4 py-3 text-sm font-bold text-white transition hover:border-[#89539F] hover:bg-[#89539F] disabled:cursor-not-allowed disabled:opacity-60";
+  const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
+  const [isSubmittingPackage, setIsSubmittingPackage] = useState(false);
 
-  const secondaryButtonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800";
+  const [packageForm, setPackageForm] =
+    useState<PackageFormValues>(initialPackageForm);
 
-  const labelClass =
-    "mb-2 block text-sm font-semibold text-zinc-800 dark:text-zinc-200";
-
-  const errorClass = "mt-1 text-xs text-red-600 dark:text-red-400";
+  const [packageErrors, setPackageErrors] = useState<PackageErrors>({});
 
   // ----------------------------------------------------
   // LOAD EVENTS
   // GET /api/v1/events/manage/
   // ----------------------------------------------------
 
-  const loadEvents = useCallback(async () => {
+  const loadEvents = useCallback(async (initial = false) => {
     try {
-      setIsRefreshing(true);
+      if (initial) {
+        setIsLoading(true);
+      } else {
+        setIsRefreshing(true);
+      }
 
-      const response = await api.get<EventManagementResponse | Event[]>(
+      const response = await api.get<Event[] | PaginatedResponse<Event>>(
         "/events/manage/",
       );
 
-      const payload = response.data;
-
-      // Supports both paginated and ordinary list responses.
-      const eventResults = Array.isArray(payload)
-        ? payload
-        : (payload.results ?? []);
-
-      setEvents(eventResults);
+      setEvents(getListResults(response.data));
     } catch (error) {
       console.error("Load Events Error:", error);
-
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        toast.error("Please log in again.");
-      } else if (axios.isAxiosError(error) && error.response?.status === 403) {
-        toast.error("You do not have permission to view events.");
-      } else {
-        toast.error("Unable to load events.");
-      }
+      toast.error(getErrorMessage(error, "Unable to load events."));
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
   }, []);
 
+  // ----------------------------------------------------
+  // LOAD TICKET PACKAGES
+  // GET /api/v1/events/manage/packages/
+  // ----------------------------------------------------
+
+  const loadPackages = useCallback(async (initial = false) => {
+    try {
+      if (initial) {
+        setIsLoadingPackages(true);
+      } else {
+        setIsRefreshingPackages(true);
+      }
+
+      const response = await api.get<
+        TicketPackage[] | PaginatedResponse<TicketPackage>
+      >("/events/manage/packages/");
+
+      setPackages(getListResults(response.data));
+    } catch (error) {
+      console.error("Load Ticket Packages Error:", error);
+      toast.error(getErrorMessage(error, "Unable to load ticket packages."));
+    } finally {
+      setIsLoadingPackages(false);
+      setIsRefreshingPackages(false);
+    }
+  }, []);
+
   useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+    void loadEvents(true);
+    void loadPackages(true);
+  }, [loadEvents, loadPackages]);
 
   // ----------------------------------------------------
-  // FORM INPUT HANDLER
+  // EVENT FORM HANDLERS
   // ----------------------------------------------------
 
-  const handleChange = (field: EventFormField, value: string) => {
-    setFormData((previous) => ({
+  const handleEventChange = (field: EventFormField, value: string) => {
+    setEventForm((previous) => ({
       ...previous,
       [field]: value,
     }));
 
-    setErrors((previous) => ({
+    setEventErrors((previous) => ({
       ...previous,
       [field]: undefined,
     }));
   };
 
-  // ----------------------------------------------------
-  // RESET FORM
-  // ----------------------------------------------------
-
-  const resetForm = () => {
-    setFormData(initialFormData);
-    setErrors({});
+  const resetEventForm = () => {
+    setEventForm(initialEventForm);
+    setEventErrors({});
   };
 
-  // ----------------------------------------------------
-  // OPEN CREATE MODAL
-  // ----------------------------------------------------
-
-  const handleNewEvent = () => {
-    resetForm();
-    setIsModalOpen(true);
+  const openEventModal = () => {
+    resetEventForm();
+    setIsEventModalOpen(true);
   };
 
-  // ----------------------------------------------------
-  // CLOSE CREATE MODAL
-  // ----------------------------------------------------
+  const closeEventModal = () => {
+    if (isSubmittingEvent) return;
 
-  const handleCloseModal = () => {
-    if (isSubmitting) return;
-
-    setIsModalOpen(false);
-    resetForm();
+    setIsEventModalOpen(false);
+    resetEventForm();
   };
 
   // ----------------------------------------------------
@@ -453,108 +439,90 @@ export default function EventPage() {
   // POST /api/v1/events/manage/
   // ----------------------------------------------------
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleCreateEvent = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-    const result = eventCreateSchema.safeParse(formData);
+    const result = eventSchema.safeParse(eventForm);
 
     if (!result.success) {
-      const fieldErrors: FormErrors = {};
+      const nextErrors: EventErrors = {};
 
       result.error.issues.forEach((issue) => {
         const field = issue.path[0] as EventFormField;
 
-        if (field && !fieldErrors[field]) {
-          fieldErrors[field] = issue.message;
+        if (field && !nextErrors[field]) {
+          nextErrors[field] = issue.message;
         }
       });
 
-      setErrors(fieldErrors);
-      toast.error("Please correct the highlighted fields.");
-
+      setEventErrors(nextErrors);
+      toast.error("Please correct the event form.");
       return;
     }
 
-    setErrors({});
-    setIsSubmitting(true);
+    setIsSubmittingEvent(true);
+    setEventErrors({});
 
     try {
-      const eventCreateData: EventCreateRequest = {
+      const payload = {
         title: result.data.title,
         description: result.data.description,
         location: result.data.location,
         ticketPrice: result.data.ticketPrice,
-        currency: result.data.currency,
+        currency: "ETB",
         capacity: result.data.capacity,
-
         startDate: toISODateTime(result.data.startDate),
         endDate: toISODateTime(result.data.endDate),
-
         salesStart: toISODateTime(result.data.salesStart),
         salesEnd: toISODateTime(result.data.salesEnd),
-
         status: result.data.status,
       };
 
       await initializeCsrf();
-
-      await api.post("/events/manage/", eventCreateData);
+      await api.post("/events/manage/", payload);
 
       toast.success("Event created successfully.");
 
-      setIsModalOpen(false);
-      resetForm();
+      setIsEventModalOpen(false);
+      resetEventForm();
 
       await loadEvents();
     } catch (error) {
-      console.error("Event Create Error:", error);
+      console.error("Create Event Error:", error);
 
-      if (axios.isAxiosError(error)) {
-        const responseData = error.response?.data;
+      if (axios.isAxiosError(error) && error.response?.data) {
+        const data = error.response.data as Record<string, unknown>;
+        const nextErrors: EventErrors = {};
 
-        if (error.response?.status === 401) {
-          toast.error("Please log in again.");
-          return;
-        }
+        const fields: EventFormField[] = [
+          "title",
+          "description",
+          "location",
+          "ticketPrice",
+          "capacity",
+          "startDate",
+          "endDate",
+          "salesStart",
+          "salesEnd",
+          "status",
+        ];
 
-        if (error.response?.status === 403) {
-          toast.error("You do not have permission to create events.");
-          return;
-        }
+        fields.forEach((field) => {
+          const value = data[field];
 
-        if (responseData && typeof responseData === "object") {
-          const backendErrors = getBackendFieldErrors(responseData);
-
-          setErrors(backendErrors);
-
-          const data = responseData as Record<string, unknown>;
-
-          const generalMessage =
-            data.detail ??
-            (Array.isArray(data.non_field_errors)
-              ? data.non_field_errors[0]
-              : undefined) ??
-            data.message;
-
-          if (generalMessage) {
-            toast.error(String(generalMessage));
-          } else if (Object.keys(backendErrors).length > 0) {
-            toast.error("Please correct the highlighted fields.");
-          } else {
-            toast.error("Unable to create the event.");
+          if (Array.isArray(value) && value.length) {
+            nextErrors[field] = String(value[0]);
+          } else if (typeof value === "string") {
+            nextErrors[field] = value;
           }
-        } else {
-          toast.error("Unable to connect to the server.");
-        }
-      } else {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred.",
-        );
+        });
+
+        setEventErrors(nextErrors);
       }
+
+      toast.error(getErrorMessage(error, "Unable to create event."));
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingEvent(false);
     }
   };
 
@@ -574,12 +542,7 @@ export default function EventPage() {
       setStatusDraft(response.data.status);
     } catch (error) {
       console.error("Event Detail Error:", error);
-
-      if (axios.isAxiosError(error) && error.response?.status === 403) {
-        toast.error("You do not have permission to view this event.");
-      } else {
-        toast.error("Unable to load event details.");
-      }
+      toast.error(getErrorMessage(error, "Unable to load event details."));
     } finally {
       setIsDetailLoading(false);
     }
@@ -605,39 +568,18 @@ export default function EventPage() {
 
       const response = await api.patch<Event>(
         `/events/manage/${selectedEvent.id}/`,
-        {
-          status: statusDraft,
-        },
+        { status: statusDraft },
       );
 
       setSelectedEvent(response.data);
       setStatusDraft(response.data.status);
 
-      toast.success("Event status updated successfully.");
+      toast.success("Event status updated.");
 
       await loadEvents();
     } catch (error) {
       console.error("Update Event Status Error:", error);
-
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 401) {
-          toast.error("Please log in again.");
-        } else if (error.response?.status === 403) {
-          toast.error("You do not have permission to update this event.");
-        } else {
-          const data = error.response?.data as
-            | Record<string, unknown>
-            | undefined;
-
-          const message = data?.detail ?? data?.message;
-
-          toast.error(
-            message ? String(message) : "Unable to update event status.",
-          );
-        }
-      } else {
-        toast.error("Unable to update event status.");
-      }
+      toast.error(getErrorMessage(error, "Unable to update event status."));
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -652,15 +594,15 @@ export default function EventPage() {
     if (!selectedEvent) return;
 
     if (selectedEvent.status !== "DRAFT") {
-      toast.error("Inventory can only be generated for draft events.");
+      toast.error("Inventory generation is only available for draft events.");
       return;
     }
 
-    const confirmed = window.confirm(
-      `Generate ticket inventory for "${selectedEvent.title}"?`,
-    );
-
-    if (!confirmed) return;
+    if (
+      !window.confirm(`Generate ticket inventory for "${selectedEvent.title}"?`)
+    ) {
+      return;
+    }
 
     setIsGeneratingInventory(true);
 
@@ -671,18 +613,14 @@ export default function EventPage() {
         `/events/manage/${selectedEvent.id}/generate-inventory/`,
       );
 
-      const generated = response.data.generated_tickets;
-
       toast.success(
         response.data.message ??
-          (typeof generated === "number"
-            ? `${generated} tickets generated successfully.`
-            : "Ticket inventory generated successfully."),
+          `${response.data.generated_tickets ?? "Ticket"} inventory generated.`,
       );
 
       await loadEvents();
+      await loadPackages();
 
-      // Reload the selected event details after inventory generation.
       const detailResponse = await api.get<Event>(
         `/events/manage/${selectedEvent.id}/`,
       );
@@ -691,54 +629,157 @@ export default function EventPage() {
       setStatusDraft(detailResponse.data.status);
     } catch (error) {
       console.error("Generate Inventory Error:", error);
-
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 401) {
-          toast.error("Please log in again.");
-        } else if (error.response?.status === 403) {
-          toast.error("You do not have permission to generate inventory.");
-        } else {
-          const data = error.response?.data as
-            | Record<string, unknown>
-            | undefined;
-
-          const message = data?.detail ?? data?.message;
-
-          toast.error(
-            message ? String(message) : "Unable to generate ticket inventory.",
-          );
-        }
-      } else {
-        toast.error("Unable to generate ticket inventory.");
-      }
+      toast.error(
+        getErrorMessage(error, "Unable to generate ticket inventory."),
+      );
     } finally {
       setIsGeneratingInventory(false);
     }
   };
 
+  // ----------------------------------------------------
+  // TICKET PACKAGE FORM HANDLERS
+  // ----------------------------------------------------
+
+  const handlePackageChange = (
+    field: PackageFormField,
+    value: string | boolean,
+  ) => {
+    setPackageForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    setPackageErrors((previous) => ({
+      ...previous,
+      [field]: undefined,
+    }));
+  };
+
+  const openPackageModal = () => {
+    setPackageErrors({});
+    setPackageForm({
+      ...initialPackageForm,
+      event: events[0]?.id ?? "",
+    });
+    setIsPackageModalOpen(true);
+  };
+
+  const closePackageModal = () => {
+    if (isSubmittingPackage) return;
+
+    setIsPackageModalOpen(false);
+    setPackageForm(initialPackageForm);
+    setPackageErrors({});
+  };
+
+  // ----------------------------------------------------
+  // CREATE TICKET PACKAGE
+  // POST /api/v1/events/manage/packages/
+  // ----------------------------------------------------
+
+  const handleCreatePackage = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const result = packageSchema.safeParse({
+      ...packageForm,
+      quantity: packageForm.quantity,
+    });
+
+    if (!result.success) {
+      const nextErrors: PackageErrors = {};
+
+      result.error.issues.forEach((issue) => {
+        const field = issue.path[0] as PackageFormField;
+
+        if (field && !nextErrors[field]) {
+          nextErrors[field] = issue.message;
+        }
+      });
+
+      setPackageErrors(nextErrors);
+      toast.error("Please correct the ticket package form.");
+      return;
+    }
+
+    setIsSubmittingPackage(true);
+    setPackageErrors({});
+
+    try {
+      // totalPrice is read-only in your Django serializer.
+      // Do not send it from the frontend.
+      const payload = {
+        event: result.data.event,
+        name: result.data.name,
+        quantity: result.data.quantity,
+        is_active: result.data.is_active,
+      };
+
+      await initializeCsrf();
+
+      await api.post("/events/manage/packages/", payload);
+
+      toast.success("Ticket package created successfully.");
+
+      setIsPackageModalOpen(false);
+      setPackageForm(initialPackageForm);
+
+      await loadPackages();
+    } catch (error) {
+      console.error("Create Ticket Package Error:", error);
+
+      if (axios.isAxiosError(error) && error.response?.data) {
+        const data = error.response.data as Record<string, unknown>;
+        const nextErrors: PackageErrors = {};
+
+        const fields: PackageFormField[] = [
+          "event",
+          "name",
+          "quantity",
+          "is_active",
+        ];
+
+        fields.forEach((field) => {
+          const value = data[field];
+
+          if (Array.isArray(value) && value.length) {
+            nextErrors[field] = String(value[0]);
+          } else if (typeof value === "string") {
+            nextErrors[field] = value;
+          }
+        });
+
+        setPackageErrors(nextErrors);
+      }
+
+      toast.error(getErrorMessage(error, "Unable to create ticket package."));
+    } finally {
+      setIsSubmittingPackage(false);
+    }
+  };
+
   // ====================================================
-  // UI
+  // RENDER
   // ====================================================
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* ================================================
-          PAGE HEADER
+          EVENT MANAGEMENT HEADER
       ================================================= */}
 
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold text-zinc-900 sm:text-2xl dark:text-white">
+        <div>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
             Event Management
           </h1>
 
           <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-            Create events, manage event information, update statuses, and
-            generate ticket inventory.
+            Create events, manage event statuses, and generate ticket inventory.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2">
           <button
             type="button"
             onClick={() => void loadEvents()}
@@ -754,26 +795,25 @@ export default function EventPage() {
 
           <button
             type="button"
-            onClick={handleNewEvent}
+            onClick={openEventModal}
             className={buttonClass}
           >
-            <Plus size={18} />
+            <Plus size={17} />
             Add Event
           </button>
         </div>
       </section>
 
       {/* ================================================
-          EVENT LIST
+          EVENT TABLE
       ================================================= */}
 
       <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <div className="border-b border-zinc-200 p-5 dark:border-zinc-800">
-          <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+          <h2 className="font-bold text-zinc-900 dark:text-white">
             All Events
           </h2>
-
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-500">
             {events.length} events loaded
           </p>
         </div>
@@ -785,18 +825,12 @@ export default function EventPage() {
         ) : events.length === 0 ? (
           <div className="p-10 text-center">
             <CalendarDays size={35} className="mx-auto text-zinc-400" />
-
             <h3 className="mt-4 font-semibold text-zinc-900 dark:text-white">
               No events found
             </h3>
-
-            <p className="mt-2 text-sm text-zinc-500">
-              Create your first event to get started.
-            </p>
-
             <button
               type="button"
-              onClick={handleNewEvent}
+              onClick={openEventModal}
               className={`${buttonClass} mt-5`}
             >
               <Plus size={17} />
@@ -806,47 +840,43 @@ export default function EventPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400">
+              <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">Event</th>
-                  <th className="px-5 py-4 font-semibold">Location</th>
-                  <th className="px-5 py-4 font-semibold">Price</th>
-                  <th className="px-5 py-4 font-semibold">Capacity</th>
-                  <th className="px-5 py-4 font-semibold">Event Date</th>
-                  <th className="px-5 py-4 font-semibold">Status</th>
-                  <th className="px-5 py-4 text-right font-semibold">Action</th>
+                  <th className="px-5 py-4">Event</th>
+                  <th className="px-5 py-4">Location</th>
+                  <th className="px-5 py-4">Price</th>
+                  <th className="px-5 py-4">Capacity</th>
+                  <th className="px-5 py-4">Event Date</th>
+                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4 text-right">Action</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {events.map((event) => (
-                  <tr
-                    key={event.id}
-                    className="transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
-                  >
-                    <td className="whitespace-nowrap px-5 py-4">
+                  <tr key={event.id}>
+                    <td className="px-5 py-4">
                       <p className="font-semibold text-zinc-900 dark:text-white">
                         {event.title}
                       </p>
-
                       <p className="mt-1 max-w-xs truncate text-xs text-zinc-500">
                         {event.description || "No description"}
                       </p>
                     </td>
 
-                    <td className="px-5 py-4">
-                      <span className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
+                    <td className="px-5 py-4 text-zinc-600 dark:text-zinc-300">
+                      <span className="flex items-center gap-2">
                         <MapPin size={15} />
                         {event.location || "Not specified"}
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 font-medium text-zinc-900 dark:text-white">
+                    <td className="px-5 py-4 font-medium text-zinc-900 dark:text-white">
                       {event.ticketPrice} {event.currency}
                     </td>
 
-                    <td className="px-5 py-4">
-                      <span className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
+                    <td className="px-5 py-4 text-zinc-600 dark:text-zinc-300">
+                      <span className="flex items-center gap-2">
                         <Users size={15} />
                         {event.capacity}
                       </span>
@@ -864,12 +894,11 @@ export default function EventPage() {
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-right">
+                    <td className="px-5 py-4 text-right">
                       <button
                         type="button"
                         onClick={() => void handleViewDetails(event.id)}
-                        aria-label={`View event ${event.title}`}
-                        className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        className={secondaryButtonClass}
                       >
                         <Eye size={15} />
                         View
@@ -884,359 +913,424 @@ export default function EventPage() {
       </section>
 
       {/* ================================================
+          TICKET PACKAGE MANAGEMENT HEADER
+      ================================================= */}
+
+      <section className="flex flex-col justify-between gap-4 border-t border-zinc-200 pt-8 sm:flex-row sm:items-center dark:border-zinc-800">
+        <div>
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+            Ticket Package Management
+          </h2>
+
+          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+            Create and manage ticket packages for your events.
+          </p>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => void loadPackages()}
+            disabled={isRefreshingPackages}
+            className={secondaryButtonClass}
+          >
+            <RefreshCw
+              size={16}
+              className={isRefreshingPackages ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            onClick={openPackageModal}
+            disabled={events.length === 0}
+            className={buttonClass}
+          >
+            <Plus size={17} />
+            Add Package
+          </button>
+        </div>
+      </section>
+
+      {/* ================================================
+          TICKET PACKAGE TABLE
+      ================================================= */}
+
+      <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="border-b border-zinc-200 p-5 dark:border-zinc-800">
+          <h3 className="font-bold text-zinc-900 dark:text-white">
+            All Ticket Packages
+          </h3>
+
+          <p className="mt-1 text-sm text-zinc-500">
+            {packages.length} packages loaded
+          </p>
+        </div>
+
+        {isLoadingPackages ? (
+          <div className="p-10 text-center text-sm text-zinc-500">
+            Loading ticket packages...
+          </div>
+        ) : packages.length === 0 ? (
+          <div className="p-10 text-center">
+            <Package size={35} className="mx-auto text-zinc-400" />
+
+            <h3 className="mt-4 font-semibold text-zinc-900 dark:text-white">
+              No ticket packages found
+            </h3>
+
+            <p className="mt-2 text-sm text-zinc-500">
+              Create a package and assign it to an event.
+            </p>
+
+            <button
+              type="button"
+              onClick={openPackageModal}
+              disabled={events.length === 0}
+              className={`${buttonClass} mt-5`}
+            >
+              <Plus size={17} />
+              Create Package
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[750px] text-left text-sm">
+              <thead className="bg-zinc-50 text-xs uppercase text-zinc-500 dark:bg-zinc-800">
+                <tr>
+                  <th className="px-5 py-4">Package</th>
+                  <th className="px-5 py-4">Event</th>
+                  <th className="px-5 py-4">Quantity</th>
+                  <th className="px-5 py-4">Total Price</th>
+                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4">Created</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                {packages.map((ticketPackage) => {
+                  const relatedEvent = events.find(
+                    (event) => event.id === ticketPackage.event,
+                  );
+
+                  return (
+                    <tr key={ticketPackage.id}>
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="rounded-lg bg-purple-100 p-2 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                            <Ticket size={17} />
+                          </div>
+
+                          <span className="font-semibold text-zinc-900 dark:text-white">
+                            {ticketPackage.name}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-4 text-zinc-600 dark:text-zinc-300">
+                        {relatedEvent?.title ?? ticketPackage.event}
+                      </td>
+
+                      <td className="px-5 py-4 text-zinc-600 dark:text-zinc-300">
+                        {ticketPackage.quantity} tickets
+                      </td>
+
+                      <td className="px-5 py-4 font-semibold text-zinc-900 dark:text-white">
+                        {ticketPackage.totalPrice} ETB
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={
+                            ticketPackage.is_active
+                              ? "rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-950 dark:text-green-300"
+                              : "rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                          }
+                        >
+                          {ticketPackage.is_active ? "ACTIVE" : "INACTIVE"}
+                        </span>
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 text-zinc-500">
+                        {formatDate(ticketPackage.created_at)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* ================================================
           CREATE EVENT MODAL
       ================================================= */}
 
-      {isModalOpen && (
+      {isEventModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              handleCloseModal();
-            }
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeEventModal();
           }}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="event-modal-title"
+            aria-labelledby="create-event-title"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-7 dark:bg-zinc-900"
           >
-            {/* MODAL HEADER */}
-
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between">
               <div>
                 <h2
-                  id="event-modal-title"
+                  id="create-event-title"
                   className="text-lg font-bold text-zinc-900 dark:text-white"
                 >
                   Create New Event
                 </h2>
-
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                  Enter the event information and schedule.
+                <p className="mt-1 text-xs text-zinc-500">
+                  Enter event information and schedule.
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={handleCloseModal}
-                disabled={isSubmitting}
+                onClick={closeEventModal}
+                disabled={isSubmittingEvent}
                 aria-label="Close event modal"
-                className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 disabled:opacity-50 dark:hover:bg-zinc-800"
+                className="rounded-lg p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
                 <X size={20} />
               </button>
             </div>
 
-            {/* MODAL FORM */}
+            <form
+              onSubmit={handleCreateEvent}
+              noValidate
+              className="mt-6 space-y-5"
+            >
+              <div>
+                <label htmlFor="event-title" className={labelClass}>
+                  Event title *
+                </label>
+                <input
+                  id="event-title"
+                  value={eventForm.title}
+                  onChange={(e) => handleEventChange("title", e.target.value)}
+                  className={inputClass}
+                  placeholder="Enter event title"
+                  maxLength={200}
+                />
+                {eventErrors.title && (
+                  <p className={errorClass}>{eventErrors.title}</p>
+                )}
+              </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
-              {/* EVENT INFORMATION */}
+              <div>
+                <label htmlFor="event-description" className={labelClass}>
+                  Description
+                </label>
+                <textarea
+                  id="event-description"
+                  value={eventForm.description}
+                  onChange={(e) =>
+                    handleEventChange("description", e.target.value)
+                  }
+                  className={inputClass}
+                  rows={4}
+                  maxLength={10000}
+                  placeholder="Describe your event..."
+                />
+                {eventErrors.description && (
+                  <p className={errorClass}>{eventErrors.description}</p>
+                )}
+              </div>
 
-              <div className="space-y-4">
-                <div className="border-b border-zinc-200 pb-3 dark:border-zinc-800">
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                    Event Information
-                  </h3>
-                </div>
+              <div>
+                <label htmlFor="event-location" className={labelClass}>
+                  Location
+                </label>
+                <input
+                  id="event-location"
+                  value={eventForm.location}
+                  onChange={(e) =>
+                    handleEventChange("location", e.target.value)
+                  }
+                  className={inputClass}
+                  placeholder="Ambo University, Main Hall"
+                  maxLength={255}
+                />
+                {eventErrors.location && (
+                  <p className={errorClass}>{eventErrors.location}</p>
+                )}
+              </div>
 
-                {/* TITLE */}
-
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="title" className={labelClass}>
-                    Event title *
+                  <label htmlFor="event-price" className={labelClass}>
+                    Ticket price (ETB) *
                   </label>
-
                   <input
-                    id="title"
-                    name="title"
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => handleChange("title", e.target.value)}
-                    placeholder="Enter event title"
-                    maxLength={200}
-                    required
-                    aria-invalid={!!errors.title}
-                    className={inputClass}
-                  />
-
-                  {errors.title && <p className={errorClass}>{errors.title}</p>}
-                </div>
-
-                {/* DESCRIPTION */}
-
-                <div>
-                  <label htmlFor="description" className={labelClass}>
-                    Description
-                  </label>
-
-                  <textarea
-                    id="description"
-                    name="description"
-                    value={formData.description}
+                    id="event-price"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={eventForm.ticketPrice}
                     onChange={(e) =>
-                      handleChange("description", e.target.value)
+                      handleEventChange("ticketPrice", e.target.value)
                     }
-                    placeholder="Describe your event..."
-                    rows={4}
-                    maxLength={10000}
                     className={inputClass}
+                    placeholder="200.00"
                   />
-
-                  {errors.description && (
-                    <p className={errorClass}>{errors.description}</p>
+                  {eventErrors.ticketPrice && (
+                    <p className={errorClass}>{eventErrors.ticketPrice}</p>
                   )}
                 </div>
 
-                {/* LOCATION */}
-
                 <div>
-                  <label htmlFor="location" className={labelClass}>
-                    Location
+                  <label htmlFor="event-capacity" className={labelClass}>
+                    Capacity *
                   </label>
-
                   <input
-                    id="location"
-                    name="location"
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) => handleChange("location", e.target.value)}
-                    placeholder="Ambo University, Main Hall"
-                    maxLength={255}
+                    id="event-capacity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={eventForm.capacity}
+                    onChange={(e) =>
+                      handleEventChange("capacity", e.target.value)
+                    }
                     className={inputClass}
+                    placeholder="1000"
                   />
-
-                  {errors.location && (
-                    <p className={errorClass}>{errors.location}</p>
-                  )}
-                </div>
-
-                {/* PRICE AND CAPACITY */}
-
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="ticketPrice" className={labelClass}>
-                      Ticket price (ETB) *
-                    </label>
-
-                    <input
-                      id="ticketPrice"
-                      name="ticketPrice"
-                      type="number"
-                      min="0.01"
-                      step="0.01"
-                      value={formData.ticketPrice}
-                      onChange={(e) =>
-                        handleChange("ticketPrice", e.target.value)
-                      }
-                      placeholder="200.00"
-                      required
-                      aria-invalid={!!errors.ticketPrice}
-                      className={inputClass}
-                    />
-
-                    {errors.ticketPrice && (
-                      <p className={errorClass}>{errors.ticketPrice}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="capacity" className={labelClass}>
-                      Event capacity *
-                    </label>
-
-                    <input
-                      id="capacity"
-                      name="capacity"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={formData.capacity}
-                      onChange={(e) => handleChange("capacity", e.target.value)}
-                      placeholder="1000"
-                      required
-                      aria-invalid={!!errors.capacity}
-                      className={inputClass}
-                    />
-
-                    {errors.capacity && (
-                      <p className={errorClass}>{errors.capacity}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* CURRENCY */}
-
-                <div>
-                  <label htmlFor="currency" className={labelClass}>
-                    Currency
-                  </label>
-
-                  <input
-                    id="currency"
-                    type="text"
-                    value="ETB"
-                    disabled
-                    className={`${inputClass} cursor-not-allowed opacity-70`}
-                  />
-
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Your backend currently supports ETB only.
-                  </p>
-                </div>
-
-                {/* STATUS */}
-
-                <div>
-                  <label htmlFor="status" className={labelClass}>
-                    Event status *
-                  </label>
-
-                  <select
-                    id="status"
-                    name="status"
-                    value={formData.status}
-                    onChange={(e) => handleChange("status", e.target.value)}
-                    className={inputClass}
-                  >
-                    {EVENT_STATUSES.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
-
-                  {errors.status && (
-                    <p className={errorClass}>{errors.status}</p>
+                  {eventErrors.capacity && (
+                    <p className={errorClass}>{eventErrors.capacity}</p>
                   )}
                 </div>
               </div>
 
-              {/* EVENT SCHEDULE */}
+              <div>
+                <label className={labelClass}>Currency</label>
+                <input
+                  value="ETB"
+                  disabled
+                  className={`${inputClass} opacity-70`}
+                />
+              </div>
 
-              <div className="space-y-4">
-                <div className="border-b border-zinc-200 pb-3 dark:border-zinc-800">
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                    Event Schedule
-                  </h3>
+              <div>
+                <label htmlFor="event-status-create" className={labelClass}>
+                  Event status
+                </label>
+                <select
+                  id="event-status-create"
+                  value={eventForm.status}
+                  onChange={(e) => handleEventChange("status", e.target.value)}
+                  className={inputClass}
+                >
+                  {EVENT_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Set when the event begins and ends.
-                  </p>
-                </div>
+              <div className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                <h3 className="font-bold text-zinc-900 dark:text-white">
+                  Event Schedule
+                </h3>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="startDate" className={labelClass}>
+                    <label htmlFor="event-start" className={labelClass}>
                       Event starts *
                     </label>
-
                     <input
-                      id="startDate"
-                      name="startDate"
+                      id="event-start"
                       type="datetime-local"
-                      value={formData.startDate}
+                      value={eventForm.startDate}
                       onChange={(e) =>
-                        handleChange("startDate", e.target.value)
+                        handleEventChange("startDate", e.target.value)
                       }
-                      required
                       className={inputClass}
                     />
-
-                    {errors.startDate && (
-                      <p className={errorClass}>{errors.startDate}</p>
+                    {eventErrors.startDate && (
+                      <p className={errorClass}>{eventErrors.startDate}</p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="endDate" className={labelClass}>
+                    <label htmlFor="event-end" className={labelClass}>
                       Event ends *
                     </label>
-
                     <input
-                      id="endDate"
-                      name="endDate"
+                      id="event-end"
                       type="datetime-local"
-                      value={formData.endDate}
-                      onChange={(e) => handleChange("endDate", e.target.value)}
-                      required
+                      value={eventForm.endDate}
+                      onChange={(e) =>
+                        handleEventChange("endDate", e.target.value)
+                      }
                       className={inputClass}
                     />
-
-                    {errors.endDate && (
-                      <p className={errorClass}>{errors.endDate}</p>
+                    {eventErrors.endDate && (
+                      <p className={errorClass}>{eventErrors.endDate}</p>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* TICKET SALES SCHEDULE */}
+              <div className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                <h3 className="font-bold text-zinc-900 dark:text-white">
+                  Ticket Sales Schedule
+                </h3>
 
-              <div className="space-y-4">
-                <div className="border-b border-zinc-200 pb-3 dark:border-zinc-800">
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                    Ticket Sales Schedule
-                  </h3>
-
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Define when customers can purchase tickets.
-                  </p>
-                </div>
-
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="salesStart" className={labelClass}>
+                    <label htmlFor="sales-start" className={labelClass}>
                       Sales start *
                     </label>
-
                     <input
-                      id="salesStart"
-                      name="salesStart"
+                      id="sales-start"
                       type="datetime-local"
-                      value={formData.salesStart}
+                      value={eventForm.salesStart}
                       onChange={(e) =>
-                        handleChange("salesStart", e.target.value)
+                        handleEventChange("salesStart", e.target.value)
                       }
-                      required
                       className={inputClass}
                     />
-
-                    {errors.salesStart && (
-                      <p className={errorClass}>{errors.salesStart}</p>
+                    {eventErrors.salesStart && (
+                      <p className={errorClass}>{eventErrors.salesStart}</p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="salesEnd" className={labelClass}>
+                    <label htmlFor="sales-end" className={labelClass}>
                       Sales end *
                     </label>
-
                     <input
-                      id="salesEnd"
-                      name="salesEnd"
+                      id="sales-end"
                       type="datetime-local"
-                      value={formData.salesEnd}
-                      onChange={(e) => handleChange("salesEnd", e.target.value)}
-                      required
+                      value={eventForm.salesEnd}
+                      onChange={(e) =>
+                        handleEventChange("salesEnd", e.target.value)
+                      }
                       className={inputClass}
                     />
-
-                    {errors.salesEnd && (
-                      <p className={errorClass}>{errors.salesEnd}</p>
+                    {eventErrors.salesEnd && (
+                      <p className={errorClass}>{eventErrors.salesEnd}</p>
                     )}
                   </div>
                 </div>
               </div>
-
-              {/* FORM ACTIONS */}
 
               <div className="flex flex-col-reverse justify-end gap-3 border-t border-zinc-200 pt-5 sm:flex-row dark:border-zinc-800">
                 <button
                   type="button"
-                  onClick={handleCloseModal}
-                  disabled={isSubmitting}
+                  onClick={closeEventModal}
+                  disabled={isSubmittingEvent}
                   className={secondaryButtonClass}
                 >
                   Cancel
@@ -1244,13 +1338,13 @@ export default function EventPage() {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmittingEvent}
                   className={buttonClass}
                 >
-                  {isSubmitting ? (
+                  {isSubmittingEvent ? (
                     <>
                       <RefreshCw size={16} className="animate-spin" />
-                      Creating Event...
+                      Creating...
                     </>
                   ) : (
                     <>
@@ -1273,8 +1367,8 @@ export default function EventPage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !isDetailLoading) {
               setSelectedEvent(null);
             }
           }}
@@ -1283,29 +1377,21 @@ export default function EventPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="event-detail-title"
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl sm:p-7 dark:border-zinc-800 dark:bg-zinc-900"
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-7 dark:bg-zinc-900"
           >
-            {/* DETAIL HEADER */}
-
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2
-                  id="event-detail-title"
-                  className="text-lg font-bold text-zinc-900 dark:text-white"
-                >
-                  Event Details
-                </h2>
-
-                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
-                  Event record information
-                </p>
-              </div>
+            <div className="flex items-center justify-between">
+              <h2
+                id="event-detail-title"
+                className="text-lg font-bold text-zinc-900 dark:text-white"
+              >
+                Event Details
+              </h2>
 
               <button
                 type="button"
                 onClick={() => setSelectedEvent(null)}
                 aria-label="Close event details"
-                className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="rounded-lg p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
                 <X size={20} />
               </button>
@@ -1317,12 +1403,8 @@ export default function EventPage() {
               </div>
             ) : selectedEvent ? (
               <div className="mt-6 space-y-5">
-                {/* EVENT OVERVIEW */}
-
-                <div className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800/60">
-                  <p className="text-xs text-zinc-500">Event title</p>
-
-                  <h3 className="mt-2 text-2xl font-bold text-zinc-900 dark:text-white">
+                <div className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800">
+                  <h3 className="text-xl font-bold text-zinc-900 dark:text-white">
                     {selectedEvent.title}
                   </h3>
 
@@ -1332,27 +1414,21 @@ export default function EventPage() {
                     {selectedEvent.status}
                   </span>
 
-                  {selectedEvent.description && (
-                    <p className="mt-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
-                      {selectedEvent.description}
-                    </p>
-                  )}
+                  <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
+                    {selectedEvent.description || "No description"}
+                  </p>
                 </div>
 
-                {/* EVENT INFORMATION */}
-
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
                     <p className="text-xs text-zinc-500">Ticket price</p>
-
                     <p className="mt-2 font-bold text-zinc-900 dark:text-white">
                       {selectedEvent.ticketPrice} {selectedEvent.currency}
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-                    <p className="text-xs text-zinc-500">Event capacity</p>
-
+                    <p className="text-xs text-zinc-500">Capacity</p>
                     <p className="mt-2 font-bold text-zinc-900 dark:text-white">
                       {selectedEvent.capacity} tickets
                     </p>
@@ -1360,80 +1436,50 @@ export default function EventPage() {
 
                   <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
                     <p className="text-xs text-zinc-500">Location</p>
-
-                    <p className="mt-2 flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
-                      <MapPin size={15} />
+                    <p className="mt-2 font-semibold text-zinc-900 dark:text-white">
                       {selectedEvent.location || "Not specified"}
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-                    <p className="text-xs text-zinc-500">Event start</p>
-
-                    <p className="mt-2 flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
-                      <CalendarDays size={15} />
+                    <p className="text-xs text-zinc-500">Event starts</p>
+                    <p className="mt-2 font-semibold text-zinc-900 dark:text-white">
                       {formatDate(selectedEvent.startDate)}
                     </p>
                   </div>
                 </div>
 
-                {/* EVENT SCHEDULE */}
-
                 <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  <h3 className="font-bold text-zinc-900 dark:text-white">
                     Schedule
                   </h3>
 
                   <div className="mt-4 space-y-3 text-sm">
-                    <div className="flex justify-between gap-4">
-                      <span className="text-zinc-500">Event starts</span>
-
-                      <span className="text-right font-medium text-zinc-900 dark:text-white">
-                        {formatDate(selectedEvent.startDate)}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between gap-4">
-                      <span className="text-zinc-500">Event ends</span>
-
-                      <span className="text-right font-medium text-zinc-900 dark:text-white">
-                        {formatDate(selectedEvent.endDate)}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between gap-4">
-                      <span className="text-zinc-500">Ticket sales start</span>
-
-                      <span className="text-right font-medium text-zinc-900 dark:text-white">
-                        {formatDate(selectedEvent.salesStart)}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between gap-4">
-                      <span className="text-zinc-500">Ticket sales end</span>
-
-                      <span className="text-right font-medium text-zinc-900 dark:text-white">
-                        {formatDate(selectedEvent.salesEnd)}
-                      </span>
-                    </div>
+                    {[
+                      ["Event starts", selectedEvent.startDate],
+                      ["Event ends", selectedEvent.endDate],
+                      ["Sales start", selectedEvent.salesStart],
+                      ["Sales end", selectedEvent.salesEnd],
+                    ].map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-4">
+                        <span className="text-zinc-500">{label}</span>
+                        <span className="text-right font-medium text-zinc-900 dark:text-white">
+                          {formatDate(value)}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
-                {/* UPDATE EVENT STATUS */}
+                {/* UPDATE STATUS */}
 
                 <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                  <h3 className="font-bold text-zinc-900 dark:text-white">
                     Update Event Status
                   </h3>
 
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Change the current status of this event.
-                  </p>
-
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                     <select
-                      id="event-status"
-                      name="event-status"
                       value={statusDraft}
                       onChange={(e) =>
                         setStatusDraft(e.target.value as EventStatus)
@@ -1460,29 +1506,25 @@ export default function EventPage() {
                       ) : (
                         <Save size={16} />
                       )}
-
-                      {isUpdatingStatus ? "Saving..." : "Save Status"}
+                      Save Status
                     </button>
                   </div>
                 </div>
 
-                {/* GENERATE TICKET INVENTORY */}
+                {/* GENERATE INVENTORY */}
 
                 <div className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-center gap-3">
                     <div className="rounded-lg bg-purple-100 p-3 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
                       <Ticket size={20} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+                    <div>
+                      <h3 className="font-bold text-zinc-900 dark:text-white">
                         Ticket Inventory
                       </h3>
-
-                      <p className="mt-1 text-xs leading-5 text-zinc-500">
-                        Generate tickets based on this event's capacity. Your
-                        backend currently allows inventory generation for draft
-                        events.
+                      <p className="mt-1 text-xs text-zinc-500">
+                        Generate tickets based on event capacity.
                       </p>
                     </div>
                   </div>
@@ -1496,36 +1538,244 @@ export default function EventPage() {
                     className={`${buttonClass} mt-4 w-full`}
                   >
                     {isGeneratingInventory ? (
-                      <>
-                        <RefreshCw size={16} className="animate-spin" />
-                        Generating Inventory...
-                      </>
+                      <RefreshCw size={16} className="animate-spin" />
                     ) : (
-                      <>
-                        <Ticket size={17} />
-                        Generate Ticket Inventory
-                      </>
+                      <Ticket size={17} />
                     )}
+                    {isGeneratingInventory
+                      ? "Generating..."
+                      : "Generate Ticket Inventory"}
                   </button>
 
                   {selectedEvent.status !== "DRAFT" && (
-                    <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                    <p className="mt-2 text-xs text-amber-600">
                       Inventory generation is available only for draft events.
                     </p>
                   )}
                 </div>
 
-                {/* DETAIL FOOTER */}
-
                 <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                  <p className="text-xs text-zinc-400">Event ID</p>
-
+                  <p className="text-xs text-zinc-500">Event ID</p>
                   <p className="mt-1 break-all font-mono text-xs text-zinc-500">
                     {selectedEvent.id}
                   </p>
                 </div>
               </div>
             ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* ================================================
+          CREATE TICKET PACKAGE MODAL
+      ================================================= */}
+
+      {isPackageModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closePackageModal();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-package-title"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-7 dark:bg-zinc-900"
+          >
+            {/* MODAL HEADER */}
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h2
+                  id="create-package-title"
+                  className="text-lg font-bold text-zinc-900 dark:text-white"
+                >
+                  Create Ticket Package
+                </h2>
+
+                <p className="mt-1 text-xs text-zinc-500">
+                  Assign a ticket package to an event.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closePackageModal}
+                disabled={isSubmittingPackage}
+                aria-label="Close package modal"
+                className="rounded-lg p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* PACKAGE FORM */}
+
+            <form
+              onSubmit={handleCreatePackage}
+              noValidate
+              className="mt-6 space-y-5"
+            >
+              {/* SELECT EVENT */}
+
+              <div>
+                <label htmlFor="package-event" className={labelClass}>
+                  Select Event *
+                </label>
+
+                <select
+                  id="package-event"
+                  value={packageForm.event}
+                  onChange={(e) => handlePackageChange("event", e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Choose an event</option>
+
+                  {events.map((event) => (
+                    <option key={event.id} value={event.id}>
+                      {event.title} — {event.status}
+                    </option>
+                  ))}
+                </select>
+
+                {packageErrors.event && (
+                  <p className={errorClass}>{packageErrors.event}</p>
+                )}
+              </div>
+
+              {/* PACKAGE NAME */}
+
+              <div>
+                <label htmlFor="package-name" className={labelClass}>
+                  Package Name *
+                </label>
+
+                <input
+                  id="package-name"
+                  type="text"
+                  value={packageForm.name}
+                  onChange={(e) => handlePackageChange("name", e.target.value)}
+                  className={inputClass}
+                  placeholder="Example: VIP Package"
+                  maxLength={200}
+                />
+
+                {packageErrors.name && (
+                  <p className={errorClass}>{packageErrors.name}</p>
+                )}
+              </div>
+
+              {/* PACKAGE QUANTITY */}
+
+              <div>
+                <label htmlFor="package-quantity" className={labelClass}>
+                  Ticket Quantity *
+                </label>
+
+                <input
+                  id="package-quantity"
+                  type="number"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value={packageForm.quantity}
+                  onChange={(e) =>
+                    handlePackageChange("quantity", e.target.value)
+                  }
+                  className={inputClass}
+                  placeholder="Example: 5"
+                />
+
+                {packageErrors.quantity && (
+                  <p className={errorClass}>{packageErrors.quantity}</p>
+                )}
+
+                <p className="mt-1 text-xs text-zinc-500">
+                  Your current frontend validation allows up to 10 tickets per
+                  package.
+                </p>
+              </div>
+
+              {/* PACKAGE ACTIVE STATUS */}
+
+              <div>
+                <label htmlFor="package-active" className={labelClass}>
+                  Package Status
+                </label>
+
+                <select
+                  id="package-active"
+                  value={packageForm.is_active ? "true" : "false"}
+                  onChange={(e) =>
+                    handlePackageChange("is_active", e.target.value === "true")
+                  }
+                  className={inputClass}
+                >
+                  <option value="true">Active</option>
+                  <option value="false">Inactive</option>
+                </select>
+
+                {packageErrors.is_active && (
+                  <p className={errorClass}>{packageErrors.is_active}</p>
+                )}
+              </div>
+
+              {/* PRICE INFORMATION */}
+
+              <div className="rounded-xl bg-purple-50 p-4 dark:bg-purple-950/30">
+                <div className="flex items-start gap-3">
+                  <Ticket
+                    size={20}
+                    className="mt-1 text-purple-700 dark:text-purple-300"
+                  />
+
+                  <div>
+                    <h3 className="text-sm font-bold text-purple-900 dark:text-purple-200">
+                      Package Total Price
+                    </h3>
+
+                    <p className="mt-1 text-xs leading-5 text-purple-800 dark:text-purple-300">
+                      Your backend serializer calculates and returns totalPrice
+                      as a read-only field. The frontend does not submit this
+                      value.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* FORM ACTIONS */}
+
+              <div className="flex flex-col-reverse justify-end gap-3 border-t border-zinc-200 pt-5 sm:flex-row dark:border-zinc-800">
+                <button
+                  type="button"
+                  onClick={closePackageModal}
+                  disabled={isSubmittingPackage}
+                  className={secondaryButtonClass}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSubmittingPackage || events.length === 0}
+                  className={buttonClass}
+                >
+                  {isSubmittingPackage ? (
+                    <>
+                      <RefreshCw size={16} className="animate-spin" />
+                      Creating Package...
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={17} />
+                      Create Package
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
