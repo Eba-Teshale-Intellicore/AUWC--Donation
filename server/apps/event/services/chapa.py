@@ -1,17 +1,17 @@
-
+import logging
 import requests
+
+from urllib.parse import quote, urlparse
 
 from django.conf import settings
 from django.utils import timezone
-from urllib.parse import quote
 
 from ..models.ticketOrder import TicketOrder
-from urllib.parse import quote, urlparse
-import logging
 
 logger = logging.getLogger(__name__)
 
 CHAPA_TIMEOUT = 30
+
 
 
 class ChapaError(Exception):
@@ -65,10 +65,6 @@ def get_chapa_base_url():
 def initialize_payment(order: TicketOrder) -> dict:
     """
     Initialize a ticket payment with Chapa.
-
-    The merchant reference is order.reference.
-    Chapa's returned transaction reference is stored separately
-    after successful verification.
     """
 
     if order.status != TicketOrder.Status.PENDING:
@@ -80,8 +76,6 @@ def initialize_payment(order: TicketOrder) -> dict:
     if order.expires_at <= timezone.now():
         raise ChapaError("Ticket reservation has expired.")
 
-    # Reuse an existing checkout URL rather than creating
-    # another payment initialization unnecessarily.
     if order.checkout_url:
         return {
             "status": "success",
@@ -90,28 +84,26 @@ def initialize_payment(order: TicketOrder) -> dict:
             },
         }
 
-    phone_number = order.phone_number
+    phone_number = order.phone_number or ""
 
     if phone_number.startswith("+251"):
         phone_number = "0" + phone_number[4:]
 
-    tx_ref = str(order.reference)
-
     callback_url = getattr(
         settings,
         "CHAPA_TICKET_CALLBACK_URL",
-        None,
+        "",
     )
 
     return_url = getattr(
         settings,
         "CHAPA_TICKET_RETURN_URL",
-        None,
+        "",
     )
 
     if not callback_url or not return_url:
         raise ChapaError(
-            "Ticket payment callback or return URL is not configured."
+            "Ticket payment URLs are not configured."
         )
 
     payload = {
@@ -121,7 +113,7 @@ def initialize_payment(order: TicketOrder) -> dict:
         "first_name": order.first_name,
         "last_name": order.last_name,
         "phone_number": phone_number,
-        "tx_ref": tx_ref,
+        "tx_ref": str(order.reference),
         "callback_url": callback_url,
         "return_url": return_url,
         "customization": {
@@ -130,33 +122,10 @@ def initialize_payment(order: TicketOrder) -> dict:
         },
     }
 
-    url = f"{get_chapa_base_url()}/v1/transaction/initialize"
-
-    # try:
-    #     response = requests.post(
-    #         url,
-    #         json=payload,
-    #         headers=get_headers(),
-    #         timeout=CHAPA_TIMEOUT,
-    #     )
-
-    #     response.raise_for_status()
-    #     result = response.json()
-
-    # except requests.exceptions.Timeout as exc:
-    #     raise ChapaError(
-    #         "Chapa payment initialization timed out."
-    #     ) from exc
-
-    # except requests.exceptions.RequestException as exc:
-    #     raise ChapaError(
-    #         "Unable to connect to Chapa."
-    #     ) from exc
-
-    # except ValueError as exc:
-    #     raise ChapaError(
-    #         "Chapa returned an invalid JSON response."
-    #     ) from exc
+    url = (
+        f"{get_chapa_base_url()}"
+        "/v1/transaction/initialize"
+    )
 
     try:
         response = requests.post(
@@ -166,65 +135,59 @@ def initialize_payment(order: TicketOrder) -> dict:
             timeout=(10, 30),
         )
 
-        response.raise_for_status()
-        result = response.json()
-
     except requests.exceptions.Timeout as exc:
-        logger.exception("Chapa connection timed out")
-
+        logger.exception("Chapa initialization timed out")
         raise ChapaError(
-            "Chapa connection timed out."
-        ) from exc
-
-    except requests.exceptions.SSLError as exc:
-        logger.exception("Chapa SSL connection failed")
-
-        raise ChapaError(
-            "Chapa SSL connection failed."
-        ) from exc
-
-    except requests.exceptions.ProxyError as exc:
-        logger.exception("Chapa proxy connection failed")
-
-        raise ChapaError(
-            "Chapa proxy connection failed."
-        ) from exc
-
-    except requests.exceptions.ConnectionError as exc:
-        logger.exception("Chapa network connection failed")
-
-        raise ChapaError(
-            "Chapa network connection failed."
-        ) from exc
-
-    except requests.exceptions.HTTPError as exc:
-        logger.exception("Chapa returned an HTTP error")
-
-        status_code = (
-            exc.response.status_code
-            if exc.response is not None
-            else "Unknown"
-        )
-
-        raise ChapaError(
-            f"Chapa HTTP error: {status_code}"
+            "Chapa payment initialization timed out."
         ) from exc
 
     except requests.exceptions.RequestException as exc:
-        logger.exception("Unexpected Chapa request error")
-
+        logger.exception("Chapa connection failed")
         raise ChapaError(
-            "Unexpected Chapa request error."
+            "Unable to connect to Chapa."
         ) from exc
 
+    try:
+        result = response.json()
     except ValueError as exc:
-        logger.exception("Invalid Chapa JSON response")
+        logger.error(
+            "Chapa returned invalid JSON. HTTP status: %s",
+            response.status_code,
+        )
+        raise ChapaError(
+            "Chapa returned an invalid response."
+        ) from exc
+
+    if not response.ok:
+        provider_message = (
+            result.get("message")
+            if isinstance(result, dict)
+            else None
+        )
+
+        provider_errors = (
+            result.get("errors")
+            if isinstance(result, dict)
+            else None
+        )
+
+        logger.error(
+            "Chapa initialization rejected: "
+            "HTTP=%s message=%s errors=%s",
+            response.status_code,
+            str(provider_message)[:500],
+            str(provider_errors)[:1000],
+        )
 
         raise ChapaError(
-            "Chapa returned invalid JSON."
-        ) from exc
+            f"Chapa rejected initialization "
+            f"(HTTP {response.status_code})."
+        )
+
     if not isinstance(result, dict):
-        raise ChapaError("Invalid response received from Chapa.")
+        raise ChapaError(
+            "Invalid response received from Chapa."
+        )
 
     if result.get("status") != "success":
         raise ChapaError(
@@ -235,13 +198,13 @@ def initialize_payment(order: TicketOrder) -> dict:
         )
 
     data = result.get("data") or {}
-    
+
     checkout_url = validate_checkout_url(
         data.get("checkout_url")
-        )
+    )
 
-    # Persist the checkout URL.
     order.checkout_url = checkout_url
+
     order.save(
         update_fields=[
             "checkout_url",
@@ -250,7 +213,6 @@ def initialize_payment(order: TicketOrder) -> dict:
     )
 
     return result
-
 
 def verify_payment(tx_ref: str) -> dict:
     """
