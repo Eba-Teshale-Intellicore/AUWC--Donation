@@ -58,11 +58,11 @@ urlpatterns = [
     # PUBLIC TICKET ORDER & PAYMENT
     # ==================================================
 
-    path(
-        "ticket-orders/",
-        TicketOrderCreateView.as_view(),
-        name="ticket-order-create",
-    ),
+    # path(
+    #     "ticket-orders/",
+    #     TicketOrderCreateView.as_view(),
+    #     name="ticket-order-create",
+    # ),
     path(
         "<uuid:event_id>/ticket-orders/",
         TicketOrderCreateView.as_view(),

@@ -434,17 +434,37 @@ export default function EventPage() {
         setIsLoadingTickets(true);
         setAvailableTickets([]);
 
+        // const response = await api.get<
+        //   AvailableTicket[] | { results?: AvailableTicket[] }
+        // >(`/events/${selectedEventId}/tickets/available/`);
+
+        // if (cancelled) return;
+
+        // const ticketData = getResults(response.data).filter(
+        //   (ticket) => ticket.status === "AVAILABLE",
+        // );
+
+        // setAvailableTickets(ticketData);
+
         const response = await api.get<
           AvailableTicket[] | { results?: AvailableTicket[] }
         >(`/events/${selectedEventId}/tickets/available/`);
 
-        if (cancelled) return;
+        console.log("Selected Event ID:", selectedEventId);
+        console.log("Selected Package ID:", selectedPackageId);
+        console.log("Raw Available Tickets Response:", response.data);
 
-        const ticketData = getResults(response.data).filter(
+        const ticketData = getResults(response.data);
+
+        console.log("Parsed Ticket Data:", ticketData);
+
+        const availableData = ticketData.filter(
           (ticket) => ticket.status === "AVAILABLE",
         );
 
-        setAvailableTickets(ticketData);
+        console.log("Available Ticket Data:", availableData);
+
+        setAvailableTickets(availableData);
       } catch (error) {
         if (!cancelled) {
           toast.error(getErrorMessage(error));
