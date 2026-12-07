@@ -296,6 +296,8 @@ SIMPLE_JWT = {
 # CHAPA CONFIGURATION
 # ============================================================
 
+# CHAPA CONFIGURATION
+
 CHAPA_SECRET_KEY = os.getenv("CHAPA_SECRET_KEY", "")
 
 CHAPA_BASE_URL = os.getenv(
@@ -304,6 +306,7 @@ CHAPA_BASE_URL = os.getenv(
 ).rstrip("/")
 
 # Donation payment URLs
+
 CHAPA_RETURN_URL = os.getenv(
     "CHAPA_RETURN_URL",
     f"{FRONTEND_URL}/donation/complete",
@@ -315,6 +318,7 @@ CHAPA_CALLBACK_URL = os.getenv(
 )
 
 # Ticket payment URLs
+
 CHAPA_TICKET_RETURN_URL = os.getenv(
     "CHAPA_TICKET_RETURN_URL",
     f"{FRONTEND_URL}/tickets/payment/return",
@@ -324,6 +328,7 @@ CHAPA_TICKET_CALLBACK_URL = os.getenv(
     "CHAPA_TICKET_CALLBACK_URL",
     "",
 )
+
 # =========================================================
 # Configure cookies and CORS
 # =========================================================
