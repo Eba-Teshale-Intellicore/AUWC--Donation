@@ -18,7 +18,6 @@ class ChapaError(Exception):
 
 # Keep your existing imports and functions.
 
-
 def validate_checkout_url(value):
     if not isinstance(value, str) or not value:
         raise ChapaError(
@@ -27,7 +26,12 @@ def validate_checkout_url(value):
 
     parsed = urlparse(value)
 
-    if parsed.scheme != "https" or not parsed.netloc:
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "checkout.chapa.co"
+        or parsed.username
+        or parsed.password
+    ):
         raise ChapaError(
             "Chapa returned an invalid checkout URL."
         )

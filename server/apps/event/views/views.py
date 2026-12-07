@@ -29,7 +29,9 @@ from ..services.payment_service import (
 
 from ..services.order_service import reserve_tickets
 
+import logging
 
+logger = logging.getLogger(__name__)
 # ============================================================
 # PUBLIC ORDER RESPONSE
 # ============================================================
@@ -202,21 +204,21 @@ class TicketOrderCreateView(APIView):
                 status=status.HTTP_201_CREATED,
             )
 
-        except ChapaError:
+        except ChapaError as exc:
 
-            # Keep the reservation pending.
-            # A timeout does not prove that Chapa failed
-            # to initialize the transaction.
+            logger.exception(
+                "Ticket payment initialization failed. "
+                "Order reference: %s",
+                order.reference,
+            )
 
             order.refresh_from_db()
 
             return Response(
                 {
                     "success": False,
-                    "message": (
-                        "Payment initialization could not be confirmed. "
-                        "Your reservation remains pending temporarily."
-                    ),
+                    "message": "Chapa payment initialization failed.",
+                    "debug_error": str(exc),
                     "reference": str(order.reference),
                     "status": order.status,
                     "expires_at": order.expires_at,
