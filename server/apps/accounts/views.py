@@ -29,9 +29,6 @@ from rest_framework.exceptions import AuthenticationFailed
 
 User = get_user_model()
 
-# --------------------------------------------------
-# COOKIE HELPERS
-# --------------------------------------------------
 
 def set_auth_cookies(response, access_token, refresh_token=None):
 
@@ -229,7 +226,6 @@ class StaffTokenRefreshView(APIView):
                 is_staff=True,
             )
 
-            # Reject refresh tokens from previous logins.
             if not has_active_staff_session(refresh, user):
                 raise AuthenticationFailed(
                     "Your session is no longer active. "
@@ -306,8 +302,7 @@ class StaffLogoutView(APIView):
                     is_staff=True,
                 )
 
-                # Invalidate only the session represented
-                # by this refresh token.
+        
                 if has_active_staff_session(refresh, user):
                     ActiveStaffSession.objects.filter(
                         user=user,
@@ -316,7 +311,6 @@ class StaffLogoutView(APIView):
                         ),
                     ).delete()
 
-                # Blacklist this refresh token.
                 refresh.blacklist()
 
             except (

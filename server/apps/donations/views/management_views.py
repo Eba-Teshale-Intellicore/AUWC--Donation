@@ -20,9 +20,7 @@ from ..serializers.management_serializers import (
 )
 
 
-# ==========================================
-# DONATION MANAGEMENT PAGINATION
-# ==========================================
+
 
 class DonationManagementPagination(PageNumberPagination):
 
@@ -33,9 +31,7 @@ class DonationManagementPagination(PageNumberPagination):
     max_page_size = 100
 
 
-# ==========================================
-# DONATION MANAGEMENT LIST
-# ==========================================
+
 
 class DonationManagementListView(generics.ListAPIView):
 

@@ -26,9 +26,7 @@ from .views.management_views import (
 
 
 urlpatterns = [
-    # ==================================================
-    # PUBLIC EVENT ENDPOINTS
-    # ==================================================
+
 
     path(
         "",
@@ -54,15 +52,7 @@ urlpatterns = [
         name="available-tickets",
     ),
 
-    # ==================================================
-    # PUBLIC TICKET ORDER & PAYMENT
-    # ==================================================
 
-    # path(
-    #     "ticket-orders/",
-    #     TicketOrderCreateView.as_view(),
-    #     name="ticket-order-create",
-    # ),
     path(
         "<uuid:event_id>/ticket-orders/",
         TicketOrderCreateView.as_view(),
@@ -75,16 +65,12 @@ urlpatterns = [
         name="ticket-order-verify",
     ),
 
-    # Chapa ticket payment callback
     path(
         "ticket-orders/callback/",
         TicketChapaCallbackView.as_view(),
         name="ticket-chapa-callback",
     ),
 
-    # ==================================================
-    # STAFF EVENT MANAGEMENT
-    # ==================================================
 
     path(
         "manage/",
@@ -104,9 +90,6 @@ urlpatterns = [
         name="management-event-generate-inventory",
     ),
 
-    # ==================================================
-    # STAFF TICKET PACKAGE MANAGEMENT
-    # ==================================================
 
     path(
         "manage/packages/",
@@ -120,9 +103,7 @@ urlpatterns = [
         name="management-package-detail",
     ),
 
-    # ==================================================
-    # STAFF TICKET ORDER MANAGEMENT
-    # ==================================================
+
 
     path(
         "manage/orders/",
@@ -136,9 +117,7 @@ urlpatterns = [
         name="management-order-detail",
     ),
 
-    # ==================================================
-    # STAFF TICKET MANAGEMENT
-    # ==================================================
+
 
     path(
         "manage/tickets/",
@@ -152,9 +131,6 @@ urlpatterns = [
         name="management-ticket-detail",
     ),
 
-    # ==================================================
-    # STAFF DASHBOARD SUMMARY
-    # ==================================================
 
     path(
         "manage/summary/",

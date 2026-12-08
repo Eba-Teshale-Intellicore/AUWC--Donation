@@ -15,7 +15,6 @@ from .views.management_views import (
 app_name = "donations"
 
 urlpatterns = [
-    # Public donation and payment endpoints
     path(
         "",
         DonationCreateView.as_view(),
@@ -32,7 +31,6 @@ urlpatterns = [
         name="chapa-callback",
     ),
 
-    # Staff management endpoints
     path(
         "manage/summary/",
         DonationManagementSummaryView.as_view(),

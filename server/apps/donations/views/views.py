@@ -18,10 +18,6 @@ from ..services.chapa import (
 )
 
 
-# ==========================================
-# PAYMENT VERIFICATION HELPER
-# ==========================================
-
 def process_payment_verification(donation):
     """
     Verify payment with Chapa and persist all
@@ -60,12 +56,10 @@ def process_payment_verification(donation):
         if not chapa_reference:
             raise ChapaError("Chapa reference is missing.")
 
-        # Official Chapa receipt URL format.
         receipt_url = (
             f"https://chapa.link/payment-receipt/{chapa_reference}"
         )
 
-        # Read charge safely.
         charge = payment_data.get("charge")
 
         try:
@@ -75,7 +69,6 @@ def process_payment_verification(donation):
         except (InvalidOperation, TypeError, ValueError):
             raise ChapaError("Invalid Chapa charge.")
 
-        # Update every successful verification.
         donation.status = Donation.Status.PAID
         donation.chapa_tx_ref = chapa_reference
         donation.receipt_url = receipt_url
@@ -112,9 +105,7 @@ def process_payment_verification(donation):
     return donation
 
 
-# ==========================================
-# CREATE DONATION + INITIALIZE PAYMENT
-# ==========================================
+
 
 class DonationCreateView(APIView):
     authentication_classes = []
@@ -128,11 +119,9 @@ class DonationCreateView(APIView):
 
         serializer.is_valid(raise_exception=True)
 
-        # Create donation with PENDING status.
         donation = serializer.save()
 
         try:
-            # Initialize Chapa payment.
             chapa_response = initialize_payment(
                 donation
             )
@@ -161,9 +150,7 @@ class DonationCreateView(APIView):
 
         except ChapaError:
 
-            # Keep the donation PENDING.
-            # A network timeout may mean Chapa
-            # initialized the payment successfully.
+        
             return Response(
                 {
                     "success": False,
@@ -181,9 +168,7 @@ class DonationCreateView(APIView):
 
 
 
-# ==========================================
-# VERIFY DONATION PAYMENT
-# ==========================================
+
 
 class DonationVerifyView(APIView):
     authentication_classes = []
@@ -207,7 +192,6 @@ class DonationVerifyView(APIView):
             reference=reference,
         )
 
-        # Avoid unnecessary repeated verification.
         if (donation.status == Donation.Status.PAID and donation.receipt_url):
             return Response(
                 {
@@ -265,9 +249,7 @@ class DonationVerifyView(APIView):
             )
 
 
-# ==========================================
-# CHAPA CALLBACK
-# ==========================================
+
 
 class ChapaCallbackView(APIView):
     authentication_classes = []
@@ -275,8 +257,6 @@ class ChapaCallbackView(APIView):
 
     def get(self, request):
 
-        # Chapa callback documentation uses trx_ref.
-        # tx_ref is accepted as a fallback.
         reference = (
             request.query_params.get("trx_ref")
             or request.query_params.get("tx_ref")

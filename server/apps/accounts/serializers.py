@@ -17,7 +17,6 @@ class StaffTokenObtainPairSerializer(TokenObtainPairSerializer):
         # Authenticate the user and generate the initial token pair.
         data = super().validate(attrs)
 
-        # Only active staff members may access the dashboard.
         if not self.user.is_active or not self.user.is_staff:
             raise AuthenticationFailed(
                 "You are not authorized to access the dashboard."

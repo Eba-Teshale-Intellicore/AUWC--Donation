@@ -5,18 +5,15 @@ from .models import Donation
 
 class DonationManagementFilter(django_filters.FilterSet):
 
-    # Filter by payment status.
     status = django_filters.ChoiceFilter(
         choices=Donation.Status.choices,
     )
 
-    # Filter by currency.
     currency = django_filters.CharFilter(
         field_name="currency",
         lookup_expr="iexact",
     )
 
-    # Filter by donation amount.
     amount_min = django_filters.NumberFilter(
         field_name="amount",
         lookup_expr="gte",
@@ -38,7 +35,6 @@ class DonationManagementFilter(django_filters.FilterSet):
         lookup_expr="lte",
     )
 
-    # Find an exact donation reference.
     reference = django_filters.UUIDFilter(
         field_name="reference",
     )

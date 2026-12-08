@@ -64,4 +64,3 @@ class DonationSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
-# Notice that the serializer controls the fields accepted from the frontend. It doesn't allow the client to submit status=PAID or a Chapa transaction reference.
