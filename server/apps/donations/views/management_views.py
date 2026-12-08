@@ -20,8 +20,6 @@ from ..serializers.management_serializers import (
 )
 
 
-
-
 class DonationManagementPagination(PageNumberPagination):
 
     page_size = 20
@@ -29,9 +27,6 @@ class DonationManagementPagination(PageNumberPagination):
     page_size_query_param = "page_size"
 
     max_page_size = 100
-
-
-
 
 class DonationManagementListView(generics.ListAPIView):
 
@@ -52,7 +47,6 @@ class DonationManagementListView(generics.ListAPIView):
 
     filterset_class = DonationManagementFilter
 
-    # Search by donor information.
     search_fields = [
         "first_name",
         "last_name",
@@ -62,7 +56,6 @@ class DonationManagementListView(generics.ListAPIView):
         "chapa_tx_ref",
     ]
 
-    # Fields available for sorting.
     ordering_fields = [
         "created_at",
         "updated_at",
@@ -80,10 +73,6 @@ class DonationManagementListView(generics.ListAPIView):
 
         return Donation.objects.all()
 
-
-# ==========================================
-# DONATION MANAGEMENT DETAIL
-# ==========================================
 
 class DonationManagementDetailView(
     generics.RetrieveAPIView
@@ -104,11 +93,6 @@ class DonationManagementDetailView(
 
         return Donation.objects.all()
 
-
-# ==========================================
-# DONATION DASHBOARD SUMMARY
-# ==========================================
-
 class DonationManagementSummaryView(APIView):
 
     permission_classes = [
@@ -122,10 +106,8 @@ class DonationManagementSummaryView(APIView):
 
         summary = donations.aggregate(
 
-            # Total donation records.
             total_donations=Count("id"),
 
-            # Donation counts by status.
             paid_donations=Count(
                 "id",
                 filter=Q(
@@ -154,7 +136,6 @@ class DonationManagementSummaryView(APIView):
                 ),
             ),
 
-            # Amounts by payment status.
             paid_amount=Sum(
                 "amount",
                 filter=Q(
@@ -187,11 +168,9 @@ class DonationManagementSummaryView(APIView):
                 ),
             ),
 
-            # Latest donation timestamp.
             last_donation_at=Max("created_at"),
         )
 
-        # Convert empty sums to zero.
         zero = Decimal("0.00")
 
         response_data = {

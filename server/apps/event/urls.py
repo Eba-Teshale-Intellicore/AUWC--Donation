@@ -27,7 +27,6 @@ from .views.management_views import (
 
 urlpatterns = [
 
-
     path(
         "",
         EventListView.as_view(),

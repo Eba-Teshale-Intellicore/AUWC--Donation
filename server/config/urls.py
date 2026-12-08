@@ -22,25 +22,21 @@ urlpatterns = [
 
     path("admin/", admin.site.urls),
 
-    # Authentication
     path(
         "api/v1/auth/",
         include("apps.accounts.urls"),
     ),
 
-    # Donations
     path(
         "api/v1/donations/",
         include("apps.donations.urls"),
     ),
 
-    # Staff management
     path(
         "api/v1/staff/",
         include("apps.staff.urls"),
     ),
 
-    # Event management
     path(
         "api/v1/events/",
         include("apps.event.urls"),
